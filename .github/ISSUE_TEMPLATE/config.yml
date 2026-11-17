@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security report
+    url: ../../security/advisories/new
+    about: Found a security issue? Report it privately — do NOT open a public issue. See SECURITY.md.
+  - name: Question or discussion
+    url: ../../discussions
+    about: Questions about deployment, configuration, or how something works belong in Discussions, not in Issues.

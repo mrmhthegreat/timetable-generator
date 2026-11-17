@@ -1,0 +1,37 @@
+# databases (SQLite default; PostgreSQL when used)
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+
+# build artifacts
+timetable
+/bin/
+/dist/
+*.exe
+*.test
+*.prof
+
+# local environment / secrets
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# editor / OS junk
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# coverage / profiling output
+coverage.out
+coverage.html
+*.cover
+
+# Go workspace files (only commit go.work if you actually use workspaces)
+go.work
+go.work.sum

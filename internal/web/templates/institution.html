@@ -1,0 +1,43 @@
+{{template "head" .}}
+<p class="noprint"><a href="/">← all institutions</a></p>
+<h1>{{.Inst.Name}}</h1>
+<p class="banner">{{.Inst.Kind}}{{range $k, $v := .Inst.Meta}} · {{$k}}: {{$v}}{{end}} · bell schedule: <b>{{.Inst.ActiveProfile}}</b></p>
+
+<div class="card"><h2>Whole timetable</h2>
+ <p><a href="/i/{{.Inst.ID}}/view?type=all">All classes</a> (latest approved, else latest generated)</p>
+ <form class="inline" action="/i/{{.Inst.ID}}/view"><input type="hidden" name="type" value="group">
+  <label>Class<select name="id">{{range .Groups}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select></label><button>Show</button></form>
+ <form class="inline" action="/i/{{.Inst.ID}}/view"><input type="hidden" name="type" value="teacher">
+  <label>Teacher<select name="id">{{range .Teach}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select></label><button>Show</button></form>
+ <form class="inline" action="/i/{{.Inst.ID}}/view"><input type="hidden" name="type" value="room">
+  <label>Room<select name="id">{{range .Rooms}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select></label><button>Show</button></form>
+ {{if gt (len .Profiles) 1}}<p>Show times for: {{range .Profiles}}<a href="/i/{{$.Inst.ID}}/view?type=all&profile={{.}}">{{.}}</a> {{end}}</p>{{end}}
+</div>
+
+<div class="card"><h2>Free time</h2>
+ <p>Shows which periods are free (green).</p>
+ <form class="inline" action="/i/{{.Inst.ID}}/free"><input type="hidden" name="type" value="teacher">
+  <label>Teacher<select name="id">{{range .Teach}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select></label><button>Show</button></form>
+ <form class="inline" action="/i/{{.Inst.ID}}/free"><input type="hidden" name="type" value="group">
+  <label>Class<select name="id">{{range .Groups}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select></label><button>Show</button></form>
+ <form class="inline" action="/i/{{.Inst.ID}}/free"><input type="hidden" name="type" value="room">
+  <label>Room<select name="id">{{range .Rooms}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select></label><button>Show</button></form>
+</div>
+
+<div class="card"><h2>Check (teacher + class + room together)</h2>
+ <form class="inline" action="/i/{{.Inst.ID}}/check">
+  <label>Teacher<select name="teacher"><option value="">—</option>{{range .Teach}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select></label>
+  <label>Class<select name="group"><option value="">—</option>{{range .Groups}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select></label>
+  <label>Room<select name="room"><option value="">—</option>{{range .Rooms}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select></label>
+  <button>Check</button></form>
+</div>
+
+{{if .Downloads}}<div class="card"><h2>Download</h2><p class="dl">{{range .Downloads}}<a href="{{.URL}}">⬇ {{.Label}}</a>{{end}}</p>
+ <p><small>Uses the approved timetable, or the latest one if none is approved yet.</small></p></div>{{end}}
+
+<div class="card"><h2>Generated runs</h2>
+{{range .Runs}}<p>Run {{.ID}} — <b>{{.Status}}</b> — {{.Placed}}/{{.Total}} placed
+ · <a href="/i/{{$.Inst.ID}}/runs/{{.ID}}">report</a>
+ {{if or (eq .Status "done") (eq .Status "partial")}} · <a href="/i/{{$.Inst.ID}}/view?type=all&run={{.ID}}">view</a>{{if $.CanEdit}} · <a href="/i/{{$.Inst.ID}}/runs/{{.ID}}/edit">edit by hand</a>{{end}}{{end}}</p>
+{{else}}<p>None yet. POST /api/institutions/{{.Inst.ID}}/generate</p>{{end}}</div>
+{{template "foot"}}

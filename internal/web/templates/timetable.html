@@ -1,0 +1,30 @@
+{{template "head" .}}
+<p class="noprint"><a href="/i/{{.Inst.ID}}">← {{.Inst.Name}}</a> · <a href="#" onclick="window.print();return false">Print</a>
+ {{if gt (len .Profiles) 1}} · times: {{range .Profiles}}{{if eq . $.Profile}}<b>{{.}}</b>{{else}}<span>{{.}}</span>{{end}} {{end}}(add &amp;profile=name to the address){{end}}</p>
+<div class="banner">{{range .Banner}}<b>{{.}}</b>{{end}}</div>
+{{if .Notice}}<div class="ok">{{.Notice}}</div>{{end}}
+{{if .Downloads}}<p class="dl noprint">{{range .Downloads}}<a href="{{.URL}}">⬇ {{.Label}}</a>{{end}}</p>{{end}}
+{{if and .CanEdit (eq .Mode "view") .Run.ID}}<p class="noprint"><a href="/i/{{.Inst.ID}}/runs/{{.Run.ID}}/edit?type={{.Type}}&id={{.TypeID}}">✎ Edit this timetable by hand</a></p>{{end}}
+{{if .Locked}}<div class="warn noprint">This run is <b>approved</b>, so it is locked. <form method="post" action="/i/{{.Inst.ID}}/runs/{{.Run.ID}}/copy" style="display:inline"><input type="hidden" name="csrf" value="{{.CSRF}}"><button>Make an editable copy</button></form></div>{{end}}
+{{if eq .Mode "edit"}}<p class="noprint"><small>Click “move” on a session to see where it can go. Only clash-free places are offered.</small></p>
+ <p class="noprint"><a href="/i/{{.Inst.ID}}/runs/{{.Run.ID}}/edit?type=all">all classes</a></p>
+ <form class="inline noprint" method="get" action="/i/{{.Inst.ID}}/runs/{{.Run.ID}}/edit"><input type="hidden" name="type" value="group">
+  <label>One class<select name="id">{{range .Groups}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select></label><button>Show</button></form>
+ <form class="inline noprint" method="get" action="/i/{{.Inst.ID}}/runs/{{.Run.ID}}/edit"><input type="hidden" name="type" value="teacher">
+  <label>One teacher<select name="id">{{range .Teach}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select></label><button>Show</button></form>{{end}}
+{{if .Note}}<p><b>{{.Note}}</b></p>{{end}}
+{{range .Grids}}
+<div class="card scroll"><h2>{{.Title}}</h2>
+<table class="tt">
+ <tr><th>Day</th>{{range .Heads}}<th class="{{if .Break}}brk{{end}}">{{.Label}}<small>{{.Time}}</small></th>{{end}}</tr>
+ {{range .Rows}}<tr><td class="day">{{.Day}}</td>
+  {{range .Cells}}{{if .Skip}}{{else if .E}}<td colspan="{{.Span}}" class="{{if .E.IsLab}}lab{{else}}busy{{end}}">
+    <b>{{.E.SubjectCode}}</b><span>{{.E.SubjectName}}</span><span>{{.E.TeacherName}}</span><span>Room {{.E.RoomName}}</span>
+    <span>{{join .E.GroupNames ", "}}</span>{{if .E.RetakeNames}}<span class="tag">retake: {{join .E.RetakeNames ", "}}</span>{{end}}{{if eq .E.Source "manual"}}<span class="tag">edited</span>{{end}}{{if $.Edit}}<a class="mv" href="/i/{{$.Inst.ID}}/runs/{{$.Run.ID}}/entries/{{.E.ID}}/move?next={{$.Next}}">✎ move</a>{{end}}</td>
+  {{else if .Break}}<td class="brk"></td>{{else}}<td class="{{if .Free}}free{{end}}"></td>{{end}}{{end}}
+ </tr>{{end}}
+</table></div>
+{{end}}
+{{if and (eq .Mode "edit") .Missing}}<div class="card"><h2>Still to place</h2>
+ {{range .Missing}}<p>{{.Label}} — {{.Missing}} session(s) {{if $.Edit}}· <a href="/i/{{$.Inst.ID}}/runs/{{$.Run.ID}}/lessons/{{.LessonID}}/place?next={{$.Next}}">place…</a>{{end}}</p>{{end}}</div>{{end}}
+{{template "foot"}}

@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    name: test (sqlite)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+          cache: true
+
+      - name: gofmt
+        run: |
+          out=$(gofmt -s -l .)
+          if [ -n "$out" ]; then
+            echo "::error::gofmt -s -l produced output:"
+            echo "$out"
+            exit 1
+          fi
+
+      - name: go vet
+        run: go vet ./...
+
+      - name: go build
+        run: go build ./...
+
+      - name: go test
+        # Note: the scheduler package has time-bounded tests (see
+        # TestPlantedOverloaded) that are flaky under the race detector's
+        # slowdown, so we do not pass -race here. `go test ./...` is the
+        # canonical command in the Makefile and README.
+        run: go test -count=1 ./...
+
+  test-postgres:
+    name: test (postgres)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: timetable
+          POSTGRES_PASSWORD: timetable
+          POSTGRES_DB: timetable
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U timetable"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+          cache: true
+      - name: go test (store, service, server on postgres)
+        env:
+          TEST_DATABASE_URL: postgres://timetable:timetable@localhost:5432/timetable?sslmode=disable
+        run: go test -p 1 -count=1 ./internal/store ./internal/service ./internal/server

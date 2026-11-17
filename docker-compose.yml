@@ -1,0 +1,25 @@
+# `docker compose up` starts the app on SQLite (data kept in the "data" volume).
+# For PostgreSQL instead: `docker compose --profile pg up` and see the DATABASE_URL line below.
+services:
+  app:
+    build: .
+    ports: ["8080:8080"]
+    environment:
+      DATABASE_URL: sqlite:/data/timetable.db
+      # DATABASE_URL: postgres://timetable:timetable@db:5432/timetable?sslmode=disable
+      ADMIN_KEY: change-me
+      ADMIN_USER: admin
+      ADMIN_PASSWORD: change-me-too-please
+      # AI_PROVIDER: ollama
+      # OLLAMA_URL: http://host.docker.internal:11434
+      # OLLAMA_MODEL: llama3.1
+    volumes: ["data:/data"]
+  db:
+    image: postgres:16
+    profiles: ["pg"]
+    environment: { POSTGRES_USER: timetable, POSTGRES_PASSWORD: timetable, POSTGRES_DB: timetable }
+    ports: ["5432:5432"]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+volumes:
+  data:
+  pgdata:

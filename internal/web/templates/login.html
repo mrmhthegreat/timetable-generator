@@ -1,0 +1,33 @@
+{{template "head" .}}
+<div class="login-shell">
+  <div class="login-card">
+    <div class="login-brand">
+      <span class="brand-mark">TT</span>
+      <div>
+        <p class="login-title">Sign in to Timetable</p>
+        <p class="login-sub">School, college and university timetable generator.</p>
+      </div>
+    </div>
+    {{if .Error}}<div class="err">{{.Error}}</div>{{end}}
+    <form method="post" action="/login" class="login">
+      <input type="hidden" name="next" value="{{.Next}}">
+      <div class="field">
+        <label for="username">Username</label>
+        <input id="username" name="username" value="{{.Username}}" autocomplete="username" autofocus autocapitalize="none" spellcheck="false">
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="pw-wrap">
+          <input id="password" type="password" name="password" autocomplete="current-password">
+          <button type="button" class="pw-toggle" id="pw-toggle">Show</button>
+        </div>
+      </div>
+      <button class="btn btn-primary" type="submit">Sign in</button>
+    </form>
+    <p class="login-foot">Sessions are HttpOnly + SameSite cookies, CSRF-protected on every form, and rate-limited after five wrong attempts. Five wrong tries lock the account for fifteen minutes.</p>
+  </div>
+</div>
+<script>
+(function(){var b=document.getElementById('pw-toggle');if(!b)return;var p=document.getElementById('password');b.addEventListener('click',function(){var on=p.type==='password';p.type=on?'text':'password';b.textContent=on?'Hide':'Show';p.focus();});})();
+</script>
+{{template "foot"}}

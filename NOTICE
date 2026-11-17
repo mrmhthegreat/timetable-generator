@@ -1,0 +1,55 @@
+NOTICE
+======
+
+Timetable — school, college and university timetable generator
+Copyright (c) 2026 Timetable Contributors
+
+Licensed under the MIT License (see ./LICENSE).
+
+This product includes third-party assets that are NOT covered by the MIT
+license above. Their licenses are reproduced below in full and must be
+preserved in all redistributions.
+
+---------------------------------------------------------------------------
+Bundled font: DejaVu Sans (Regular and Bold)
+---------------------------------------------------------------------------
+
+  Source:     https://dejavu-fonts.github.io/
+  Used in:    internal/export/fonts/DejaVuSans.ttf
+              internal/export/fonts/DejaVuSans-Bold.ttf
+  License:    DejaVu Fonts License (a permissive license — see
+              internal/export/fonts/LICENSE-DejaVu.txt for the full text)
+  Purpose:    Embedded into generated PDF timetables so that accented
+              Latin characters (é, ñ, ü…) and common symbols render
+              correctly without depending on the host operating system's
+              fonts.
+
+The DejaVu font files are redistributed unmodified.
+
+---------------------------------------------------------------------------
+Go module dependencies
+---------------------------------------------------------------------------
+
+This project depends on the following Go modules (declared in go.mod).
+Each is licensed by its respective authors; their license texts are
+fetched automatically by the Go toolchain into the module cache and
+apply to the compiled binary:
+
+  github.com/gofiber/fiber/v2      (MIT)
+  github.com/mattn/go-sqlite3      (MIT)
+  github.com/lib/pq                 (MIT)
+  github.com/xuri/excelize/v2      (BSD-3-Clause)
+  github.com/go-pdf/fpdf            (MIT)
+  golang.org/x/crypto               (BSD-3-Clause)
+  modernc.org/sqlite                (BSD-3-Clause)  — used only when CGO
+                                                    is disabled (e.g.
+                                                    Windows without gcc)
+
+---------------------------------------------------------------------------
+Trademarks
+---------------------------------------------------------------------------
+
+"Ollama" is a trademark of Ollama Inc. This project references it only as
+a configurable AI helper; it is not affiliated with or endorsed by Ollama.
+All other product and company names are the property of their respective
+owners and are used here only for identification.

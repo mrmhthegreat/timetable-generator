@@ -1,0 +1,8 @@
+{{template "head" .}}
+<h1 class="page-title">Timetables</h1>
+{{if .User}}{{if eq .User.Role "admin"}}<p class="subhead">Looking for the installation overview? <a href="/admin">Open the admin dashboard</a>.</p>{{else}}<p class="subhead">Pick an institution to view its timetables.</p>{{end}}{{else}}<p class="subhead">Pick an institution to view its timetables.</p>{{end}}
+<div class="card">
+{{range .Insts}}<p><a href="/i/{{.ID}}"><b>{{.Name}}</b></a> <small>({{.Kind}})</small></p>
+{{else}}<p>No institutions yet. Create one through the API (see the README), for example a school, a college or a university.</p>{{end}}
+</div>
+{{template "foot"}}
