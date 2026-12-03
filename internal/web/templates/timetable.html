@@ -6,8 +6,8 @@
 {{if .Downloads}}<p class="dl noprint">{{range .Downloads}}<a href="{{.URL}}">⬇ {{.Label}}</a>{{end}}</p>{{end}}
 {{if and .CanEdit (eq .Mode "view") .Run.ID}}<p class="noprint"><a href="/i/{{.Inst.ID}}/runs/{{.Run.ID}}/edit?type={{.Type}}&id={{.TypeID}}">✎ Edit this timetable by hand</a></p>{{end}}
 {{if .Locked}}<div class="warn noprint">This run is <b>approved</b>, so it is locked. <form method="post" action="/i/{{.Inst.ID}}/runs/{{.Run.ID}}/copy" style="display:inline"><input type="hidden" name="csrf" value="{{.CSRF}}"><button>Make an editable copy</button></form></div>{{end}}
-{{if eq .Mode "edit"}}<div id="dnd" hidden data-base="/i/{{.Inst.ID}}/runs/{{.Run.ID}}/entries/" data-csrf="{{.CSRF}}" data-next="{{.Next}}"></div>
- <p class="noprint muted">Drag a session onto an empty period, or click “✎ move” to see every clash-free place. Anything that would clash is refused with the reason.</p>
+{{if eq .Mode "edit"}}{{if .Edit}}<div id="dnd" hidden data-base="/i/{{.Inst.ID}}/runs/{{.Run.ID}}/entries/" data-csrf="{{.CSRF}}" data-next="{{.Next}}"></div>
+ <p class="noprint muted">Drag a session onto an empty period, or click “✎ move” to see every clash-free place. Anything that would clash is refused with the reason.</p>{{end}}
  <div class="legend noprint"><span><i style="background:var(--busy)"></i>Lesson</span><span><i style="background:var(--lab)"></i>Lab / double</span><span><i style="background:var(--free)"></i>Free</span></div>
  <p class="noprint"><a href="/i/{{.Inst.ID}}/runs/{{.Run.ID}}/edit?type=all">all classes</a></p>
  <form class="inline noprint" method="get" action="/i/{{.Inst.ID}}/runs/{{.Run.ID}}/edit"><input type="hidden" name="type" value="group">
