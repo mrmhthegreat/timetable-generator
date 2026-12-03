@@ -9,8 +9,8 @@ import (
 	"strings"
 	"sync"
 
-	"timetable/internal/scheduler"
-	"timetable/internal/store"
+	"github.com/mrmhthegreat/timetable-generator/internal/scheduler"
+	"github.com/mrmhthegreat/timetable-generator/internal/store"
 )
 
 // ---- requests and results ----

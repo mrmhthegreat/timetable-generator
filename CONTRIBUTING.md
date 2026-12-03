@@ -1,4 +1,4 @@
-# Contributing to Timetable
+# Contributing
 
 Thanks for considering a contribution. This document explains how to set
 up the project, run the tests, format the code, and send a change back.
@@ -39,7 +39,7 @@ For naming rules and architecture decisions, see
 
 Requirements:
 
-- **Go 1.22 or newer** (the project tracks the latest two stable Go
+- **the Go version in `go.mod`** (the project tracks the latest two stable Go
   releases; `go.mod` declares the minimum). Earlier 1.21 versions work
   but are not tested.
 - **A C compiler (`gcc`)** on Linux and macOS if you want to use the
@@ -47,8 +47,8 @@ Requirements:
   a pure-Go SQLite driver automatically — run `go mod tidy` once.
 
 ```bash
-git clone https://github.com/<your-fork>/timetable.git
-cd timetable
+git clone https://github.com/<your-fork>/timetable-generator.git
+cd timetable-generator
 go mod tidy                # downloads dependencies
 go run ./cmd/timetable     # http://localhost:8080, uses ./timetable.db
 ```
@@ -166,7 +166,7 @@ without coordination).
 
 ## 7. Reporting bugs and features
 
-Open a [GitHub issue](../../issues/new/choose). The template asks for:
+Open a [GitHub issue](https://github.com/mrmhthegreat/timetable-generator/issues/new/choose). The template asks for:
 
 - What you did (exact command, request body, env vars without secrets).
 - What you expected.

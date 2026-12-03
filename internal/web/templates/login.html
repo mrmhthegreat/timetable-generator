@@ -1,33 +1,32 @@
 {{template "head" .}}
 <div class="login-shell">
-  <div class="login-card">
-    <div class="login-brand">
-      <span class="brand-mark">TT</span>
-      <div>
-        <p class="login-title">Sign in to Timetable</p>
-        <p class="login-sub">School, college and university timetable generator.</p>
-      </div>
-    </div>
-    {{if .Error}}<div class="err">{{.Error}}</div>{{end}}
+  <aside class="login-art" aria-hidden="true">
+    <div class="login-brand" style="color:#fff"><svg viewBox="0 0 24 24" width="28" height="28"><rect x="2.5" y="2.5" width="19" height="19" rx="4" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M2.5 8.8h19M8.8 2.5v19" stroke="#fff" stroke-width="1.6"/><rect x="10.6" y="10.6" width="5.4" height="5.4" rx="1" fill="#e0a43a"/></svg>Timetable Generator</div>
+    <div><h2>Clash-free timetables for every institution.</h2><p>Schools, colleges and universities on one installation, each with its own rules, bell times and people.</p></div>
+    <div class="mini"><span class="h"></span><span class="h">1</span><span class="h">2</span><span class="h">3</span><span class="h">4</span><span class="h">5</span>
+      <span class="d">Mon</span><span class="b"></span><span class="b"></span><span class="f"></span><span class="l"></span><span class="l"></span>
+      <span class="d">Tue</span><span class="f"></span><span class="b"></span><span class="b"></span><span class="b"></span><span class="f"></span>
+      <span class="d">Wed</span><span class="b"></span><span class="l"></span><span class="l"></span><span class="b"></span><span class="b"></span></div>
+  </aside>
+  <div class="login-panel"><div class="login-card">
+    <div class="login-brand"><svg viewBox="0 0 24 24" width="26" height="26"><rect x="2.5" y="2.5" width="19" height="19" rx="4" fill="none" stroke="#101c2e" stroke-width="1.6"/><path d="M2.5 8.8h19M8.8 2.5v19" stroke="#101c2e" stroke-width="1.6"/><rect x="10.6" y="10.6" width="5.4" height="5.4" rx="1" fill="#e0a43a"/></svg>Timetable Generator</div>
+    <h1 class="login-title">Sign in</h1>
+    <p class="login-sub">Use the account your administrator gave you.</p>
+    {{if .Error}}<div class="err" role="alert">{{.Error}}</div>{{end}}
     <form method="post" action="/login" class="login">
       <input type="hidden" name="next" value="{{.Next}}">
-      <div class="field">
-        <label for="username">Username</label>
-        <input id="username" name="username" value="{{.Username}}" autocomplete="username" autofocus autocapitalize="none" spellcheck="false">
-      </div>
-      <div class="field">
-        <label for="password">Password</label>
-        <div class="pw-wrap">
-          <input id="password" type="password" name="password" autocomplete="current-password">
-          <button type="button" class="pw-toggle" id="pw-toggle">Show</button>
-        </div>
-      </div>
+      <div class="field"><label for="username">Username</label>
+        <input id="username" name="username" value="{{.Username}}" autocomplete="username" autofocus autocapitalize="none" spellcheck="false"></div>
+      <div class="field"><label for="password">Password</label>
+        <div class="pw-wrap"><input id="password" type="password" name="password" autocomplete="current-password">
+        <button type="button" class="pw-toggle" id="pw-toggle" aria-controls="password">Show</button></div></div>
       <button class="btn btn-primary" type="submit">Sign in</button>
     </form>
-    <p class="login-foot">Sessions are HttpOnly + SameSite cookies, CSRF-protected on every form, and rate-limited after five wrong attempts. Five wrong tries lock the account for fifteen minutes.</p>
-  </div>
+    <p class="login-foot">After five wrong passwords an account is locked for fifteen minutes. Timetables that an institution made public can be viewed without signing in.</p>
+    <p class="login-foot"><a href="/">Browse public timetables</a></p>
+  </div></div>
 </div>
 <script>
 (function(){var b=document.getElementById('pw-toggle');if(!b)return;var p=document.getElementById('password');b.addEventListener('click',function(){var on=p.type==='password';p.type=on?'text':'password';b.textContent=on?'Hide':'Show';p.focus();});})();
 </script>
-{{template "foot"}}
+{{template "foot" .}}

@@ -1,0 +1,61 @@
+# GoReleaser: builds the binaries for every platform when a tag like v1.0.0 is pushed.
+# Run `goreleaser release --snapshot --clean` locally to test without publishing.
+version: 2
+project_name: timetable
+
+builds:
+  - id: timetable
+    main: ./cmd/timetable
+    binary: timetable
+    env:
+      - CGO_ENABLED=0   # pure-Go SQLite driver: one static file per platform, no C compiler needed
+    goos: [linux, darwin, windows]
+    goarch: [amd64, arm64]
+    flags: [-trimpath]
+    ldflags:
+      - -s -w -X main.version={{.Version}} -X main.commit={{.ShortCommit}} -X main.date={{.Date}}
+
+archives:
+  - id: default
+    formats: [tar.gz]
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+    name_template: "timetable_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    files:
+      - README.md
+      - LICENSE
+      - NOTICE
+      - .env.example
+
+checksum:
+  name_template: checksums.txt
+
+changelog:
+  sort: asc
+  groups:
+    - title: Features
+      regexp: '^feat'
+      order: 0
+    - title: Fixes
+      regexp: '^fix'
+      order: 1
+    - title: Other
+      order: 9
+  filters:
+    exclude:
+      - '^docs:'
+      - '^test:'
+      - '^chore:'
+      - "Merge pull request"
+
+release:
+  github:
+    owner: mrmhthegreat
+    name: timetable-generator
+  prerelease: auto
+  footer: |
+    ## Run it
+    Unpack, then `./timetable` (Windows: `timetable.exe`) and open http://localhost:8080.
+    Create the first administrator with `./timetable create-user -username you -role admin`.
+    Verify downloads with `checksums.txt`. Docs: https://mrmhthegreat.github.io/timetable-generator/

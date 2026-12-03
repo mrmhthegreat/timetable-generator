@@ -10,9 +10,9 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 
-	"timetable/internal/scheduler"
-	"timetable/internal/service"
-	"timetable/internal/store"
+	"github.com/mrmhthegreat/timetable-generator/internal/scheduler"
+	"github.com/mrmhthegreat/timetable-generator/internal/service"
+	"github.com/mrmhthegreat/timetable-generator/internal/store"
 )
 
 func jsonUnmarshal(raw []byte, v any) error { return json.Unmarshal(raw, v) }

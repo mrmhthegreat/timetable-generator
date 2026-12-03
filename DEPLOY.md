@@ -67,12 +67,24 @@ file owned by root, mode `0600`.
 
 ## 3. Run under systemd (Linux)
 
-Build the binary once on the server (or cross-compile elsewhere and
-copy):
+The easiest way is to download the binary for your server from the
+[latest release](https://github.com/mrmhthegreat/timetable-generator/releases/latest)
+(verify it against `checksums.txt`) and install it:
 
 ```bash
-CGO_ENABLED=1 go build -o /usr/local/bin/timetable ./cmd/timetable
+tar xzf timetable_*_linux_amd64.tar.gz
+sudo install -m 0755 timetable /usr/local/bin/timetable
 ```
+
+Or build it yourself from source:
+
+```bash
+go build -o /usr/local/bin/timetable ./cmd/timetable
+```
+
+Release binaries and the Docker image use the pure-Go SQLite driver
+(no C compiler). A source build uses the C driver when `gcc` is
+available; both read the same database file.
 
 Create the data directory and a system user:
 
@@ -206,6 +218,10 @@ Issue the certificate with
 ---
 
 ## 5. Docker / Docker Compose
+
+A ready-made multi-architecture image is published to
+`ghcr.io/mrmhthegreat/timetable-generator` on every release (tags `latest`,
+`1.2.3` and `1.2`). It runs as a non-root user and keeps its database in `/data`.
 
 The bundled `docker-compose.yml` is good for evaluation. For production
 harden it:

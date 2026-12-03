@@ -9,9 +9,9 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 
-	"timetable/internal/grid"
-	"timetable/internal/service"
-	"timetable/internal/store"
+	"github.com/mrmhthegreat/timetable-generator/internal/grid"
+	"github.com/mrmhthegreat/timetable-generator/internal/service"
+	"github.com/mrmhthegreat/timetable-generator/internal/store"
 )
 
 // AltView is one place a session could go, with readable period names.

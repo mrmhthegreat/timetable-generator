@@ -1,9 +1,9 @@
 {{template "head" .}}
-<p class="noprint"><a href="{{if .Next}}{{.Next}}{{else}}/i/{{.Inst.ID}}/runs/{{.Run.ID}}/edit{{end}}">← back to the timetable</a></p>
-{{if .Entry}}<h1>Move {{.Entry.SubjectCode}} — {{.Entry.SubjectName}}</h1>
+<p class="crumbs noprint"><a href="{{if .Next}}{{.Next}}{{else}}/i/{{.Inst.ID}}/runs/{{.Run.ID}}/edit{{end}}">← Back to the timetable</a></p>
+{{if .Entry}}<h1 class="page-title">Move {{.Entry.SubjectCode}} — {{.Entry.SubjectName}}</h1>
 <p>{{.Entry.TeacherName}} · {{join .Entry.GroupNames ", "}} · now in room {{.Entry.RoomName}}</p>
-{{else if .Lesson}}<h1>Place {{.Lesson.Label}}</h1><p>{{.Lesson.Missing}} session(s) of {{.Lesson.Duration}} period(s) still to place.</p>
-{{else}}<h1>Edit</h1>{{end}}
+{{else if .Lesson}}<h1 class="page-title">Place {{.Lesson.Label}}</h1><p>{{.Lesson.Missing}} session(s) of {{.Lesson.Duration}} period(s) still to place.</p>
+{{else}}<h1 class="page-title">Edit</h1>{{end}}
 
 {{if .Locked}}<div class="warn">This run is <b>approved</b>, so it is locked. Make an editable copy to change it; the approved one stays as it is.
  <form method="post" action="/i/{{.Inst.ID}}/runs/{{.Run.ID}}/copy"><input type="hidden" name="csrf" value="{{.CSRF}}"><button>Make an editable copy</button></form></div>{{end}}
@@ -27,4 +27,4 @@
  {{if .Entry}}<h2>Or take it out</h2>
  <form method="post" action="/i/{{.Inst.ID}}/runs/{{.Run.ID}}/entries/{{.Entry.ID}}/remove"><input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="next" value="{{.Next}}"><button>Remove this session</button></form>{{end}}
 {{end}}
-{{template "foot"}}
+{{template "foot" .}}

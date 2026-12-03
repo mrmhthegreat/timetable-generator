@@ -8,13 +8,13 @@ import (
 	"github.com/gofiber/fiber/v2/middleware/logger"
 	"github.com/gofiber/fiber/v2/middleware/recover"
 
-	"timetable/internal/ai"
-	"timetable/internal/api"
-	"timetable/internal/auth"
-	"timetable/internal/scheduler"
-	"timetable/internal/service"
-	"timetable/internal/store"
-	"timetable/internal/web"
+	"github.com/mrmhthegreat/timetable-generator/internal/ai"
+	"github.com/mrmhthegreat/timetable-generator/internal/api"
+	"github.com/mrmhthegreat/timetable-generator/internal/auth"
+	"github.com/mrmhthegreat/timetable-generator/internal/scheduler"
+	"github.com/mrmhthegreat/timetable-generator/internal/service"
+	"github.com/mrmhthegreat/timetable-generator/internal/store"
+	"github.com/mrmhthegreat/timetable-generator/internal/web"
 )
 
 type Config struct {

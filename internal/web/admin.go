@@ -7,8 +7,8 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 
-	"timetable/internal/ai"
-	"timetable/internal/store"
+	"github.com/mrmhthegreat/timetable-generator/internal/ai"
+	"github.com/mrmhthegreat/timetable-generator/internal/store"
 )
 
 // AdminPage is the data behind /admin (the administrator dashboard).
@@ -27,6 +27,8 @@ type AdminPage struct {
 	AuditLimit int
 	InstNames  map[int64]string
 	AI         *adminAIState
+	Version    string
+	Dialect    string
 }
 
 type AdminStats struct {
@@ -61,7 +63,7 @@ func (w *Web) adminPage(c *fiber.Ctx) error {
 	ctx, cancel := context.WithTimeout(c.UserContext(), 10*time.Second)
 	defer cancel()
 
-	pg := AdminPage{User: u, InstNames: map[int64]string{}, AuditLimit: 25}
+	pg := AdminPage{User: u, InstNames: map[int64]string{}, AuditLimit: 25, Version: Version, Dialect: w.Store.Dialect}
 
 	if insts, err := w.Store.ListInstitutions(ctx); err == nil {
 		pg.Insts = insts

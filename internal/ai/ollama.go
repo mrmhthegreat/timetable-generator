@@ -25,8 +25,8 @@ import (
 	"strings"
 	"time"
 
-	"timetable/internal/scheduler"
-	"timetable/internal/service"
+	"github.com/mrmhthegreat/timetable-generator/internal/scheduler"
+	"github.com/mrmhthegreat/timetable-generator/internal/service"
 )
 
 type Ollama struct {

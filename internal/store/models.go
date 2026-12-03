@@ -3,7 +3,7 @@ package store
 import (
 	"encoding/json"
 
-	"timetable/internal/scheduler"
+	"github.com/mrmhthegreat/timetable-generator/internal/scheduler"
 )
 
 type Institution struct {

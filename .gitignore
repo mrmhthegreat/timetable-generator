@@ -5,7 +5,7 @@
 *.sqlite3
 
 # build artifacts
-timetable
+/timetable
 /bin/
 /dist/
 *.exe
@@ -35,3 +35,6 @@ coverage.html
 # Go workspace files (only commit go.work if you actually use workspaces)
 go.work
 go.work.sum
+
+# website build output
+/_site/

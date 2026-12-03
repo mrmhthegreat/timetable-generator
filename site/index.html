@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Open-Source Timetable Generator for Schools &amp; Universities</title>
+<meta name="description" content="Timetable Generator is free, open-source software that builds clash-free school, college and university timetables. Web interface, REST API, PDF and Excel export, many institutions per install.">
+<meta name="keywords" content="timetable generator, school timetable software, university timetable, class schedule generator, open source timetable, automatic timetable, Go, SQLite, PostgreSQL">
+<link rel="canonical" href="https://mrmhthegreat.github.io/timetable-generator/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#101c2e">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Timetable Generator">
+<meta property="og:title" content="Free Open-Source Timetable Generator for Schools &amp; Universities">
+<meta property="og:description" content="Clash-free timetables for schools, colleges and universities. Download for Linux, macOS and Windows, or run with Docker.">
+<meta property="og:url" content="https://mrmhthegreat.github.io/timetable-generator/">
+<meta property="og:image" content="https://mrmhthegreat.github.io/timetable-generator/assets/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Free Open-Source Timetable Generator">
+<meta name="twitter:description" content="Clash-free timetables for schools, colleges and universities.">
+<meta name="twitter:image" content="https://mrmhthegreat.github.io/timetable-generator/assets/og.png">
+<link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"SoftwareApplication","name":"Timetable Generator","applicationCategory":"EducationalApplication","operatingSystem":"Linux, macOS, Windows, Docker","description":"Open-source software that generates clash-free timetables for schools, colleges and universities, with a web interface, JSON API, and PDF and Excel export.","url":"https://mrmhthegreat.github.io/timetable-generator/","downloadUrl":"https://github.com/mrmhthegreat/timetable-generator/releases/latest","codeRepository":"https://github.com/mrmhthegreat/timetable-generator","license":"https://opensource.org/licenses/MIT","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"mrmhthegreat","url":"https://github.com/mrmhthegreat"}},
+{"@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Is Timetable Generator free?","acceptedAnswer":{"@type":"Answer","text":"Yes. It is open source under the MIT licence, free for schools, colleges, universities and anyone else."}},
+{"@type":"Question","name":"Which platforms does it run on?","acceptedAnswer":{"@type":"Answer","text":"Linux, macOS and Windows on Intel/AMD and ARM, plus a Docker image. Releases are single files with nothing else to install."}},
+{"@type":"Question","name":"Can several schools or departments share one installation?","acceptedAnswer":{"@type":"Answer","text":"Yes. Each institution has its own bell schedule, rules, people and API key."}},
+{"@type":"Question","name":"Can I import my teachers and subjects from Excel?","acceptedAnswer":{"@type":"Answer","text":"Yes. Import accepts CSV and Excel (.xlsx) files with flexible column names."}}]}]}
+</script>
+</head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head"><div class="wrap">
+ <a class="brand" href="./"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="4" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M2.5 8.8h19M8.8 2.5v19" stroke="#fff" stroke-width="1.6"/><rect x="10.6" y="10.6" width="5.4" height="5.4" rx="1" fill="#e0a43a"/></svg>Timetable Generator</a>
+ <nav aria-label="Main"><a class="opt" href="#features">Features</a><a class="opt" href="#how">How it works</a><a href="docs/">Docs</a><a class="opt" href="#download">Download</a></nav>
+ <a class="gh" href="https://github.com/mrmhthegreat/timetable-generator">GitHub</a>
+</div></header>
+<main id="main">
+<section class="hero"><div class="wrap">
+ <div>
+  <h1>Timetables without the clashes.</h1>
+  <p class="lead">Free, open-source software that builds weekly timetables for schools, colleges and universities, and checks every one before it is saved.</p>
+  <div class="actions"><a class="btn btn-primary" href="#download">Download</a><a class="btn btn-ghost" href="docs/getting-started.html">Read the docs</a></div>
+  <div class="install" aria-label="Quick start"><span class="c"># run it, then open localhost:8080</span>
+./timetable
+<span class="c"># close the open API: create the first administrator</span>
+./timetable create-user -username you -role admin</div>
+ </div>
+ <div class="specimen" role="img" aria-label="Example weekly timetable for Class 6-B with no clashes">
+  <div class="bar"><b>Class 6-B</b><span class="ok">0 clashes</span></div>
+  <table>
+   <tr><th>Day</th><th>1<small>8:00</small></th><th>2<small>8:45</small></th><th class="brk">Break</th><th>3<small>9:45</small></th><th>4<small>10:30</small></th></tr>
+   <tr><td class="day">Mon</td><td class="busy"><b>MATH</b><span>Ms Khan</span><span>Room 4</span></td><td class="busy"><b>ENG</b><span>Mr Ali</span><span>Room 4</span></td><td class="brk"></td><td class="lab" colspan="2"><b>PHY-L</b><span>Dr Noor</span><span>Lab 1</span></td></tr>
+   <tr><td class="day">Tue</td><td class="busy"><b>URD</b><span>Mrs Raza</span><span>Room 4</span></td><td class="free"></td><td class="brk"></td><td class="busy"><b>MATH</b><span>Ms Khan</span><span>Room 4</span></td><td class="busy"><b>BIO</b><span>Ms Sara</span><span>Room 2</span></td></tr>
+   <tr><td class="day">Wed</td><td class="busy"><b>CS</b><span>Mr Omar</span><span>Lab 2</span></td><td class="busy"><b>ENG</b><span>Mr Ali</span><span>Room 4</span></td><td class="brk"></td><td class="free"></td><td class="busy"><b>ISL</b><span>Mr Yasin</span><span>Room 4</span></td></tr>
+  </table>
+ </div>
+</div></section>
+
+<section class="block" id="features"><div class="wrap">
+ <h2>Built for how institutions really work</h2>
+ <p class="intro">Days, periods, class names and rules are all data. A primary school and a university department can run side by side with different rules.</p>
+ <div class="grid">
+  <div class="feature"><h3>Generates and verifies</h3><p>A fast search places every session, then an independent checker re-validates the result before it is saved. If something cannot fit, you get the reason in plain language.</p></div>
+  <div class="feature"><h3>Many institutions, one install</h3><p>Schools, colleges and departments each get their own bell schedule, rules, people and API key.</p></div>
+  <div class="feature"><h3>Edit by drag and drop</h3><p>Move a session to a free period, or see every clash-free alternative. A clash is never allowed; a bent rule needs a confirmation and is recorded.</p></div>
+  <div class="feature"><h3>PDF and Excel export</h3><p>One landscape page or sheet per class, teacher or room, with merged double periods and a filterable all-sessions sheet.</p></div>
+  <div class="feature"><h3>Import from a spreadsheet</h3><p>CSV or Excel files with flexible column names, credit-hour conversion and a dry-run mode that saves nothing.</p></div>
+  <div class="feature"><h3>Roles and an audit trail</h3><p>Viewer, editor, owner and admin roles, lockout after repeated wrong passwords, CSRF protection, and a record of every important action.</p></div>
+  <div class="feature"><h3>Bell-schedule profiles</h3><p>Switch to Ramadan, summer or exam times without touching the timetable itself. Only the clock times change.</p></div>
+  <div class="feature"><h3>SQLite or PostgreSQL</h3><p>Zero setup on one computer, or PostgreSQL on a server. The same code and tests run on both.</p></div>
+  <div class="feature"><h3>Optional local AI</h3><p>Connect Ollama for hints, explanations and column mapping. The AI advises; the solver and checker decide.</p></div>
+ </div>
+</div></section>
+
+<section class="block" id="how"><div class="wrap">
+ <h2>From spreadsheet to timetable in three steps</h2>
+ <div class="steps">
+  <div class="step"><h3>Import</h3><p>Upload teachers, subjects, classes and workloads as CSV or Excel. A dry run shows what would be created.</p></div>
+  <div class="step"><h3>Generate</h3><p>The pre-check refuses impossible setups with a reason. Otherwise you get a full timetable, or the best partial one with a report.</p></div>
+  <div class="step"><h3>Refine and publish</h3><p>Adjust by hand, approve one run so it cannot change silently, and share pages or PDF and Excel downloads.</p></div>
+ </div>
+</div></section>
+
+<section class="block" id="download"><div class="wrap split">
+ <div>
+  <h2>Run it anywhere</h2>
+  <p class="intro">Each release is a single file. There is nothing to install and no C compiler needed.</p>
+  <p style="margin-top:24px"><a class="btn btn-primary" href="https://github.com/mrmhthegreat/timetable-generator/releases/latest">Latest release</a></p>
+ </div>
+ <div>
+  <table class="plain"><thead><tr><th>Platform</th><th>Architectures</th></tr></thead><tbody>
+   <tr><td>Linux</td><td>amd64, arm64</td></tr><tr><td>macOS</td><td>Intel, Apple silicon</td></tr><tr><td>Windows</td><td>amd64, arm64</td></tr>
+   <tr><td>Docker</td><td><code>ghcr.io/mrmhthegreat/timetable-generator</code></td></tr></tbody></table>
+  <p class="intro" style="font-size:15px">Releases include <code>checksums.txt</code> so you can verify the download.</p>
+ </div>
+</div></section>
+
+<section class="block faq"><div class="wrap">
+ <h2>Questions</h2>
+ <div style="margin-top:28px">
+  <details><summary>Is it free?</summary><p>Yes. It is open source under the MIT licence, free for schools, colleges, universities and anyone else.</p></details>
+  <details><summary>Can several schools or departments share one installation?</summary><p>Yes. Each institution has its own bell schedule, rules, people and API key. A person belongs to one institution; a teacher who works in two has a record in each.</p></details>
+  <details><summary>Can I import from Excel?</summary><p>Yes. Import accepts CSV and Excel (.xlsx). The first worksheet with content is read, and the first row must be the header row.</p></details>
+  <details><summary>What are the current limitations?</summary><p>Urdu and Arabic text is not shaped correctly in PDF export. A teacher shared between two institutions is not protected against being booked in both at once. Password reset is done by an owner or administrator, not by email. The <a href="docs/limitations.html">limitations page</a> lists each one.</p></details>
+  <details><summary>Does it need the internet or an AI service?</summary><p>No. It runs entirely on your own computer or server. The AI helper is optional and uses a local Ollama install.</p></details>
+ </div>
+</div></section>
+
+<section class="cta"><div class="wrap"><h2>Generate your first timetable today</h2><p>Download, run, and open it in your browser.</p>
+ <a class="btn btn-primary" href="docs/getting-started.html">Get started</a></div></section>
+</main>
+<footer class="site-foot"><div class="wrap"><span>Timetable Generator. MIT licence.</span>
+ <span><a href="docs/">Documentation</a> &nbsp; <a href="https://github.com/mrmhthegreat/timetable-generator">GitHub</a> &nbsp; <a href="https://github.com/mrmhthegreat/timetable-generator/issues">Issues</a> &nbsp; <a href="docs/security.html">Security</a></span></div></footer>
+</body></html>

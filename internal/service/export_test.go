@@ -10,7 +10,7 @@ import (
 
 	"github.com/xuri/excelize/v2"
 
-	"timetable/internal/store"
+	"github.com/mrmhthegreat/timetable-generator/internal/store"
 )
 
 // a school with labs (2-period sessions), a merged class, a retake and an accented name

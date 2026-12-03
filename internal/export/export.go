@@ -4,7 +4,7 @@ package export
 import (
 	"strings"
 
-	"timetable/internal/grid"
+	"github.com/mrmhthegreat/timetable-generator/internal/grid"
 )
 
 // Doc is everything an export needs. It knows nothing about the database.

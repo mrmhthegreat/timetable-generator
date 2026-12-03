@@ -8,8 +8,8 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 
-	"timetable/internal/service"
-	"timetable/internal/store"
+	"github.com/mrmhthegreat/timetable-generator/internal/service"
+	"github.com/mrmhthegreat/timetable-generator/internal/store"
 )
 
 // exportLink builds a download address for the current page's institution.

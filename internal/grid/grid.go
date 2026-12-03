@@ -5,7 +5,7 @@ package grid
 import (
 	"strconv"
 
-	"timetable/internal/store"
+	"github.com/mrmhthegreat/timetable-generator/internal/store"
 )
 
 type Head struct {

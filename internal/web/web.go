@@ -26,15 +26,18 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 
-	"timetable/internal/ai"
-	"timetable/internal/auth"
-	"timetable/internal/grid"
-	"timetable/internal/service"
-	"timetable/internal/store"
+	"github.com/mrmhthegreat/timetable-generator/internal/ai"
+	"github.com/mrmhthegreat/timetable-generator/internal/auth"
+	"github.com/mrmhthegreat/timetable-generator/internal/grid"
+	"github.com/mrmhthegreat/timetable-generator/internal/service"
+	"github.com/mrmhthegreat/timetable-generator/internal/store"
 )
 
 //go:embed templates/*.html
 var tplFS embed.FS
+
+// Version is shown in the admin dashboard; main sets it from the build.
+var Version = "dev"
 
 var tpl = template.Must(template.New("").Funcs(template.FuncMap{"join": strings.Join}).ParseFS(tplFS, "templates/*.html"))
 

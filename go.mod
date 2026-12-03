@@ -1,4 +1,4 @@
-module timetable
+module github.com/mrmhthegreat/timetable-generator
 
 go 1.26.10
 

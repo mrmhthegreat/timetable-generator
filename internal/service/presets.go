@@ -7,8 +7,8 @@ import (
 	"fmt"
 	"sort"
 
-	"timetable/internal/scheduler"
-	"timetable/internal/store"
+	"github.com/mrmhthegreat/timetable-generator/internal/scheduler"
+	"github.com/mrmhthegreat/timetable-generator/internal/store"
 )
 
 // Preset is a starting point for a kind of institution. Everything in it can

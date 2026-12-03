@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"timetable/internal/scheduler"
-	"timetable/internal/service"
+	"github.com/mrmhthegreat/timetable-generator/internal/scheduler"
+	"github.com/mrmhthegreat/timetable-generator/internal/service"
 )
 
 // fakeOllama answers /api/chat with `content` and records the last request.

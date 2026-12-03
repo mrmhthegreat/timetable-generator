@@ -9,8 +9,8 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 
-	"timetable/internal/auth"
-	"timetable/internal/store"
+	"github.com/mrmhthegreat/timetable-generator/internal/auth"
+	"github.com/mrmhthegreat/timetable-generator/internal/store"
 )
 
 const cookieName = "tt_session"

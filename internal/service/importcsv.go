@@ -11,7 +11,7 @@ import (
 	"strings"
 	"unicode"
 
-	"timetable/internal/store"
+	"github.com/mrmhthegreat/timetable-generator/internal/store"
 )
 
 // ColumnMapper can guess which CSV column is which field (an AI model, for
@@ -230,6 +230,16 @@ func readCSV(r io.Reader) ([][]string, error) {
 	data, err := io.ReadAll(r)
 	if err != nil {
 		return nil, err
+	}
+	if isXLSX(data) { // an Excel workbook is accepted wherever a CSV is
+		rows, err := xlsxRows(data)
+		if err != nil {
+			return nil, err
+		}
+		if len(rows) < 2 {
+			return nil, fmt.Errorf("the spreadsheet needs a header row and at least one data row")
+		}
+		return rows, nil
 	}
 	data = bytes.TrimPrefix(data, []byte("\xef\xbb\xbf"))
 	cr := csv.NewReader(bytes.NewReader(data))

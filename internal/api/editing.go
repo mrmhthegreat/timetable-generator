@@ -7,8 +7,8 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 
-	"timetable/internal/service"
-	"timetable/internal/store"
+	"github.com/mrmhthegreat/timetable-generator/internal/service"
+	"github.com/mrmhthegreat/timetable-generator/internal/store"
 )
 
 // POST .../runs/:runId/copy : an editable duplicate (the original, even if approved, is untouched)

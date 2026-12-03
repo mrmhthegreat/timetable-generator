@@ -6,9 +6,9 @@ import (
 	"regexp"
 	"strings"
 
-	"timetable/internal/export"
-	"timetable/internal/grid"
-	"timetable/internal/store"
+	"github.com/mrmhthegreat/timetable-generator/internal/export"
+	"github.com/mrmhthegreat/timetable-generator/internal/grid"
+	"github.com/mrmhthegreat/timetable-generator/internal/store"
 )
 
 type ExportRequest struct {

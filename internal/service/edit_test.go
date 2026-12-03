@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"timetable/internal/scheduler"
-	"timetable/internal/store"
+	"github.com/mrmhthegreat/timetable-generator/internal/scheduler"
+	"github.com/mrmhthegreat/timetable-generator/internal/store"
 )
 
 // schoolWithTimetable builds a small school and generates a timetable for it.

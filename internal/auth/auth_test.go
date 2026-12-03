@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"timetable/internal/store"
+	"github.com/mrmhthegreat/timetable-generator/internal/store"
 )
 
 func TestPasswords(t *testing.T) {

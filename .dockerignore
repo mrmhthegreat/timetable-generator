@@ -1,0 +1,7 @@
+.git
+.github
+site
+docs
+*.db
+*.md
+!README.md

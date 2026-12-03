@@ -10,10 +10,10 @@ import (
 	"regexp"
 	"strings"
 	"testing"
-	"timetable/internal/api"
+	"github.com/mrmhthegreat/timetable-generator/internal/api"
 
-	"timetable/internal/auth"
-	"timetable/internal/store"
+	"github.com/mrmhthegreat/timetable-generator/internal/auth"
+	"github.com/mrmhthegreat/timetable-generator/internal/store"
 )
 
 const pw = "correct-horse-1"

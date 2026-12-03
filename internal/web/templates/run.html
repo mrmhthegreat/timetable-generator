@@ -1,14 +1,14 @@
 {{template "head" .}}
-<p class="noprint"><a href="/i/{{.Inst.ID}}">← {{.Inst.Name}}</a></p>
-<h1>Run {{.Run.ID}} — {{.Run.Status}}</h1>
-<p>{{.Run.Placed}} of {{.Run.Total}} sessions placed{{if .Report.Attempts}} · {{.Report.Attempts}} attempt(s){{end}}
- {{if or (eq .Run.Status "done") (eq .Run.Status "partial")}} · <a href="/i/{{.Inst.ID}}/view?type=all&run={{.Run.ID}}">view timetable</a>{{end}}</p>
+<p class="crumbs noprint"><a href="/">Institutions</a> / <a href="/i/{{.Inst.ID}}">{{.Inst.Name}}</a> / Run {{.Run.ID}}</p>
+<div class="page-head"><div><h1 class="page-title">Run {{.Run.ID}} <span class="pill {{if eq .Run.Status "done"}}pill-ok{{else if eq .Run.Status "partial"}}pill-warn{{else if eq .Run.Status "failed"}}pill-err{{else}}pill-info{{end}}" style="vertical-align:middle">{{.Run.Status}}</span></h1>
+<p class="subhead">{{.Run.Placed}} of {{.Run.Total}} sessions placed{{if .Report.Attempts}} in {{.Report.Attempts}} attempt(s){{end}}.</p></div>
+{{if or (eq .Run.Status "done") (eq .Run.Status "partial")}}<a class="btn btn-primary" href="/i/{{.Inst.ID}}/view?type=all&run={{.Run.ID}}">View timetable</a>{{end}}</div>
 {{if .Run.Error}}<div class="err">{{.Run.Error}}</div>{{end}}
 {{range .Report.Precheck}}<div class="{{if eq .Severity "error"}}err{{else}}warn{{end}}">{{.Message}}</div>{{end}}
 {{if .Report.Summary}}<div class="card"><h2>What did not fit, and why</h2>
- {{range .Report.Summary}}<p><b>{{.Count}}×</b> {{.Reason}}{{if .Lessons}}<br><small>e.g. {{join .Lessons ", "}}</small>{{end}}</p>{{end}}</div>{{end}}
+ {{range .Report.Summary}}<p><b>{{.Count}}×</b> {{.Reason}}{{if .Lessons}}<br><small class="muted">e.g. {{join .Lessons ", "}}</small>{{end}}</p>{{end}}</div>{{end}}
 {{if .Report.AI}}<div class="card"><h2>AI helper{{if not .Report.AI.Used}} (not used){{end}}</h2>
  {{if .Report.AI.Hints}}<p>{{.Report.AI.Hints}} hint(s) from the AI were passed to the solver as preferences.</p>{{end}}
  {{if .Advice}}<div class="ai"><p>{{.Advice.Summary}}</p>{{if .Advice.Suggestions}}<ul>{{range .Advice.Suggestions}}<li>{{.}}</li>{{end}}</ul>{{end}}</div>{{end}}
  {{if .Report.AI.Error}}<div class="warn">AI note: {{.Report.AI.Error}}</div>{{end}}</div>{{end}}
-{{template "foot"}}
+{{template "foot" .}}

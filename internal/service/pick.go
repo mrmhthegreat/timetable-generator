@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 
-	"timetable/internal/store"
+	"github.com/mrmhthegreat/timetable-generator/internal/store"
 )
 
 // PickRun chooses which run to show and builds the header lines for printed pages.
