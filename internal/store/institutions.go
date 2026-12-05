@@ -81,14 +81,14 @@ func (s *Store) CreateInstitution(ctx context.Context, in Institution, keyHash s
 	return in, err
 }
 
-const instCols = `id, name, kind, working_days, active_profile, rules, meta, created_at, public_pages`
+const instCols = `id, name, kind, working_days, active_profile, rules, meta, created_at, public_pages, locked`
 
 type scanner interface{ Scan(dest ...any) error }
 
 func scanInstitution(r scanner) (Institution, error) {
 	var in Institution
 	var days, rules, meta string
-	if err := r.Scan(&in.ID, &in.Name, &in.Kind, &days, &in.ActiveProfile, &rules, &meta, &in.CreatedAt, &in.PublicPages); err != nil {
+	if err := r.Scan(&in.ID, &in.Name, &in.Kind, &days, &in.ActiveProfile, &rules, &meta, &in.CreatedAt, &in.PublicPages, &in.Locked); err != nil {
 		return in, mapErr(err)
 	}
 	in.WorkingDays = parseDays(days)

@@ -32,6 +32,15 @@ type API struct {
 
 	// Throttle limits wrong passwords. Share one with the web pages (server.New does).
 	Throttle *auth.Throttle
+
+	// AdminOK says whether this request may use administrator powers (IP/country/city lock). nil = always.
+	AdminOK func(*fiber.Ctx) bool
+}
+
+func (a *API) adminOK(c *fiber.Ctx) bool { return a.AdminOK == nil || a.AdminOK(c) }
+
+func adminBlocked(c *fiber.Ctx) error {
+	return c.Status(403).JSON(fiber.Map{"error": "administrator access is not allowed from this network or location"})
 }
 
 // ---- errors ----
@@ -48,9 +57,12 @@ func fail(c *fiber.Ctx, err error) error {
 	var mc *service.MissingColumnsError
 	var rej *service.EditRejected
 	var locked service.LockedError
+	var frozen service.FrozenError
 	switch {
 	case errors.As(err, &rej):
 		return c.Status(422).JSON(fiber.Map{"error": rej.Error(), "violations": rej.Violations, "can_force": rej.CanForce})
+	case errors.As(err, &frozen):
+		return c.Status(423).JSON(fiber.Map{"error": frozen.Error()})
 	case errors.As(err, &locked):
 		return c.Status(409).JSON(fiber.Map{"error": locked.Error()})
 	case errors.Is(err, auth.ErrPassword):
@@ -135,6 +147,7 @@ func (a *API) Register(r fiber.Router) {
 	r.Patch("/users/:uid", admin, a.updateAnyUser)
 	r.Delete("/users/:uid", admin, a.deleteAnyUser)
 
+	r.Get("/people", admin, a.people)
 	r.Post("/institutions", admin, a.createInstitution)
 	r.Get("/institutions", a.listInstitutions)
 	r.Get("/institutions/:id", g, a.getInstitution)
@@ -179,6 +192,8 @@ func (a *API) Register(r fiber.Router) {
 
 	// hand-editing a generated timetable
 	r.Post("/institutions/:id/runs/:runId/copy", g, a.copyRun)
+	r.Post("/institutions/:id/runs/:runId/undo", g, a.undoRun)
+	r.Get("/institutions/:id/runs/:runId/substitutes", g, a.substitutes)
 	r.Post("/institutions/:id/runs/:runId/edits", g, a.editRun)
 	r.Get("/institutions/:id/runs/:runId/unplaced", g, a.unplaced)
 	r.Get("/institutions/:id/runs/:runId/entries/:entryId/alternatives", g, a.alternatives)

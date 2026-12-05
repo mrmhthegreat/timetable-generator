@@ -1,9 +1,9 @@
 {{template "head" .}}
-<div class="page-head"><div><h1 class="page-title">Institutions</h1>
-<p class="subhead">{{if .User}}{{if eq .User.Role "admin"}}Choose an institution to open its timetables, or go to the <a href="/admin">administration dashboard</a>.{{else}}Choose an institution to open its timetables.{{end}}{{else}}Choose an institution to open its timetables.{{end}}</p></div></div>
+<div class="page-head"><div><h1 class="page-title">{{t "Institutions"}}</h1>
+<p class="subhead">{{if .User}}{{if eq .User.Role "admin"}}{{t "Choose an institution to open its timetables, or go to the"}} <a href="/admin">{{t "administration dashboard"}}</a>.{{else}}{{t "Choose an institution to open its timetables."}}{{end}}{{else}}{{t "Choose an institution to open its timetables."}}{{end}}</p></div></div>
 {{if .Insts}}<div class="inst-grid">
-{{range .Insts}}<a class="inst-card" href="/i/{{.ID}}"><span class="pill pill-info" style="align-self:flex-start">{{.Kind}}</span><b>{{.Name}}</b><span class="go">Open timetables</span></a>
+{{range .Insts}}<a class="inst-card" href="/i/{{.ID}}"><span class="pill pill-info" style="align-self:flex-start">{{.Kind}}</span><b>{{.Name}}</b><span class="go">{{t "Open timetables"}}</span></a>
 {{end}}</div>
-{{else}}<div class="card"><div class="empty"><h2 style="border:0">No institutions yet</h2>
-<p>Create the first one with the API, for example a school, a college or a university. The README and the documentation site show a ready-made command.</p></div></div>{{end}}
+{{else}}<div class="card"><div class="empty"><h2 style="border:0">{{t "No institutions yet"}}</h2>
+<p>{{t "Create the first one with the API, for example a school, a college or a university. The README and the documentation site show a ready-made command."}}</p></div></div>{{end}}
 {{template "foot" .}}

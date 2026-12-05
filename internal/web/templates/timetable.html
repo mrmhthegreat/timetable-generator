@@ -1,34 +1,38 @@
 {{template "head" .}}
-<p class="crumbs noprint"><a href="/">Institutions</a> / <a href="/i/{{.Inst.ID}}">{{.Inst.Name}}</a> · <a href="#" onclick="window.print();return false">Print</a>
+<p class="crumbs noprint"><a href="/">{{t "Institutions"}}</a> / <a href="/i/{{.Inst.ID}}">{{.Inst.Name}}</a> · <a href="#" onclick="window.print();return false">{{t "Print"}}</a>
  {{if gt (len .Profiles) 1}} · times: {{range .Profiles}}{{if eq . $.Profile}}<b>{{.}}</b>{{else}}<span>{{.}}</span>{{end}} {{end}}(add &amp;profile=name to the address){{end}}</p>
 <div class="banner">{{range .Banner}}<b>{{.}}</b>{{end}}</div>
-{{if .Notice}}<div class="ok">{{.Notice}}</div>{{end}}
+{{if .Notice}}<div class="ok">{{t .Notice}}</div>{{end}}
 {{if .Downloads}}<p class="dl noprint">{{range .Downloads}}<a href="{{.URL}}">⬇ {{.Label}}</a>{{end}}</p>{{end}}
-{{if and .CanEdit (eq .Mode "view") .Run.ID}}<p class="noprint"><a href="/i/{{.Inst.ID}}/runs/{{.Run.ID}}/edit?type={{.Type}}&id={{.TypeID}}">✎ Edit this timetable by hand</a></p>{{end}}
-{{if .Locked}}<div class="warn noprint">This run is <b>approved</b>, so it is locked. <form method="post" action="/i/{{.Inst.ID}}/runs/{{.Run.ID}}/copy" style="display:inline"><input type="hidden" name="csrf" value="{{.CSRF}}"><button>Make an editable copy</button></form></div>{{end}}
-{{if eq .Mode "edit"}}{{if .Edit}}<div id="dnd" hidden data-base="/i/{{.Inst.ID}}/runs/{{.Run.ID}}/entries/" data-csrf="{{.CSRF}}" data-next="{{.Next}}"></div>
- <p class="noprint muted">Drag a session onto an empty period, or click “✎ move” to see every clash-free place. Anything that would clash is refused with the reason.</p>{{end}}
- <div class="legend noprint"><span><i style="background:var(--busy)"></i>Lesson</span><span><i style="background:var(--lab)"></i>Lab / double</span><span><i style="background:var(--free)"></i>Free</span></div>
- <p class="noprint"><a href="/i/{{.Inst.ID}}/runs/{{.Run.ID}}/edit?type=all">all classes</a></p>
+{{if and .CanEdit (eq .Mode "view") .Run.ID}}<p class="noprint"><a href="/i/{{.Inst.ID}}/runs/{{.Run.ID}}/edit?type={{.Type}}&id={{.TypeID}}">{{t "✎ Edit this timetable by hand"}}</a></p>{{end}}
+{{if .Locked}}<div class="warn noprint">{{t "This run is approved, so it is locked."}} <form method="post" action="/i/{{.Inst.ID}}/runs/{{.Run.ID}}/copy" style="display:inline"><input type="hidden" name="csrf" value="{{.CSRF}}"><button>{{t "Make an editable copy"}}</button></form></div>{{end}}
+{{if eq .Mode "edit"}}<div id="dnd" hidden data-base="/i/{{.Inst.ID}}/runs/{{.Run.ID}}/entries/" data-csrf="{{.CSRF}}" data-next="{{.Next}}"></div>
+ <p class="noprint muted">{{t "Drag a session onto an empty period, or click “✎ move” to see every clash-free place. Anything that would clash is refused with the reason."}}</p>
+ <div class="legend noprint"><span><i style="background:var(--busy)"></i>{{t "Lesson"}}</span><span><i style="background:var(--lab)"></i>{{t "Lab / double"}}</span><span><i style="background:var(--free)"></i>{{t "Free"}}</span></div>
+ <div class="noprint" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 10px">
+  <a href="/i/{{.Inst.ID}}/runs/{{.Run.ID}}/edit?type=all">{{t "All classes"}}</a>
+  <a href="/i/{{.Inst.ID}}/runs/{{.Run.ID}}/substitutes">{{t "Find a substitute teacher"}}</a>
+  {{if .Undo}}<form method="post" action="/i/{{.Inst.ID}}/runs/{{.Run.ID}}/undo" style="margin:0"><input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="next" value="{{.Next}}"><button class="btn btn-ghost btn-sm" type="submit">{{t "Undo last change"}} {{.Undo}}</button></form>{{end}}
+ </div>
  <form class="inline noprint" method="get" action="/i/{{.Inst.ID}}/runs/{{.Run.ID}}/edit"><input type="hidden" name="type" value="group">
-  <label>One class<select name="id">{{range .Groups}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select></label><button>Show</button></form>
+  <label>{{t "One class"}}<select name="id">{{range .Groups}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select></label><button>{{t "Show"}}</button></form>
  <form class="inline noprint" method="get" action="/i/{{.Inst.ID}}/runs/{{.Run.ID}}/edit"><input type="hidden" name="type" value="teacher">
-  <label>One teacher<select name="id">{{range .Teach}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select></label><button>Show</button></form>{{end}}
+  <label>{{t "One teacher"}}<select name="id">{{range .Teach}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select></label><button>{{t "Show"}}</button></form>{{end}}
 {{if .Note}}<p><b>{{.Note}}</b></p>{{end}}
 {{range .Grids}}
 <div class="card scroll"><h2>{{.Title}}</h2>
 <table class="tt">
- <tr><th>Day</th>{{range .Heads}}<th class="{{if .Break}}brk{{end}}">{{.Label}}<small>{{.Time}}</small></th>{{end}}</tr>
- {{range $di, $row := .Rows}}<tr><td class="day">{{$row.Day}}</td>
+ <tr><th>{{t "Day"}}</th>{{range .Heads}}<th class="{{if .Break}}brk{{end}}">{{.Label}}<small>{{.Time}}</small></th>{{end}}</tr>
+ {{range $di, $row := .Rows}}<tr><td class="day">{{t $row.Day}}</td>
   {{range $pi, $cell := .Cells}}{{if .Skip}}{{else if .E}}<td colspan="{{.Span}}" class="{{if .E.IsLab}}lab{{else}}busy{{end}}"{{if $.Edit}} draggable="true" data-eid="{{.E.ID}}"{{end}}>
-    <b>{{.E.SubjectCode}}</b><span>{{.E.SubjectName}}</span><span>{{.E.TeacherName}}</span><span>Room {{.E.RoomName}}</span>
-    <span>{{join .E.GroupNames ", "}}</span>{{if .E.RetakeNames}}<span class="tag">retake: {{join .E.RetakeNames ", "}}</span>{{end}}{{if eq .E.Source "manual"}}<span class="tag">edited</span>{{end}}{{if $.Edit}}<a class="mv" href="/i/{{$.Inst.ID}}/runs/{{$.Run.ID}}/entries/{{.E.ID}}/move?next={{$.Next}}">✎ move</a>{{end}}</td>
+    <b>{{.E.SubjectCode}}</b><span>{{.E.SubjectName}}</span><span>{{.E.TeacherName}}</span><span>{{t "Room"}} {{.E.RoomName}}</span>
+    <span>{{join .E.GroupNames ", "}}</span>{{if .E.RetakeNames}}<span class="tag">{{t "retake:"}} {{join .E.RetakeNames ", "}}</span>{{end}}{{if eq .E.Source "manual"}}<span class="tag">{{t "edited"}}</span>{{end}}{{if $.Edit}}<a class="mv" href="/i/{{$.Inst.ID}}/runs/{{$.Run.ID}}/entries/{{.E.ID}}/move?next={{$.Next}}">{{t "✎ move"}}</a>{{end}}</td>
   {{else if .Break}}<td class="brk"></td>{{else}}<td class="{{if .Free}}free{{end}}"{{if $.Edit}} data-day="{{$di}}" data-start="{{$pi}}"{{end}}></td>{{end}}{{end}}
  </tr>{{end}}
 </table></div>
 {{end}}
-{{if and (eq .Mode "edit") .Missing}}<div class="card"><h2>Still to place</h2>
- {{range .Missing}}<p>{{.Label}} — {{.Missing}} session(s) {{if $.Edit}}· <a href="/i/{{$.Inst.ID}}/runs/{{$.Run.ID}}/lessons/{{.LessonID}}/place?next={{$.Next}}">place…</a>{{end}}</p>{{end}}</div>{{end}}
+{{if and (eq .Mode "edit") .Missing}}<div class="card"><h2>{{t "Still to place"}}</h2>
+ {{range .Missing}}<p>{{.Label}} — {{.Missing}} session(s) {{if $.Edit}}· <a href="/i/{{$.Inst.ID}}/runs/{{$.Run.ID}}/lessons/{{.LessonID}}/place?next={{$.Next}}">{{t "place…"}}</a>{{end}}</p>{{end}}</div>{{end}}
 {{if .Edit}}<script>
 (function(){var cfg=document.getElementById('dnd');if(!cfg)return;var cur=null;
 document.querySelectorAll('td[data-eid]').forEach(function(td){

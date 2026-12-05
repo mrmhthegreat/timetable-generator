@@ -1,7 +1,7 @@
 {{define "head"}}<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="{{lang}}" dir="{{dir}}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex"><meta name="color-scheme" content="light"><meta name="theme-color" content="#101c2e">
-<title>{{if .Inst.Name}}{{.Inst.Name}} · {{end}}Timetable Generator</title>
+<title>{{if .Inst.Name}}{{.Inst.Name}} · {{end}}{{t "Timetable Generator"}}</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23101c2e'/%3E%3Cpath d='M4 9.5h16M9.5 4v16' stroke='%23fff' stroke-width='1.6' fill='none'/%3E%3Crect x='11' y='11' width='5' height='5' rx='1' fill='%23e0a43a'/%3E%3C/svg%3E">
 <style>
 /* ======================================================================
@@ -145,6 +145,7 @@
  .side a{padding:8px 12px;border-radius:6px;color:var(--muted);text-decoration:none;font-weight:550;border-left:2px solid transparent}
  .side a:hover{background:#fff;color:var(--ink);border-left-color:var(--brass)}
  .side .grp{margin:14px 12px 4px;font-size:12px;color:var(--faint);font-weight:600}
+ @media(max-width:720px){.topbar{gap:12px;padding:0 14px;overflow-x:auto}.brand-name{max-width:150px}.who-name{display:none}.container{padding:18px 14px 36px}.page-head{align-items:flex-start}.section .tools input{width:150px}.kv{grid-template-columns:1fr}.kv dt{border-bottom:0;padding-bottom:0}}
  @media(max-width:860px){.admin-wrap{grid-template-columns:1fr}.side{position:static;flex-direction:row;flex-wrap:wrap;gap:6px}.side .grp{display:none}.side a{background:#fff;border:1px solid var(--line)}}
  .cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:start}
  @media(max-width:900px){.cols{grid-template-columns:1fr}}
@@ -186,12 +187,24 @@
  .login .err{margin:0 0 16px}
  .login .btn-primary{width:100%;padding:11px 14px;margin-top:4px}
  .login-foot{margin-top:20px;font-size:12.5px;color:var(--muted);line-height:1.55}
-</style></head><body class="shell">
-<a class="skip" href="#main">Skip to content</a>
+ .langs{display:flex;gap:2px}.langs a{color:#b7c2d4;text-decoration:none;font-size:13px;padding:4px 8px;border-radius:5px}.langs a:hover,.langs a[aria-current]{color:#fff;background:#1b2a41}
+ [dir=rtl] .side a{border-left:0;border-right:2px solid transparent}[dir=rtl] .side a:hover{border-right-color:var(--brass)}
+ [dir=rtl] .nav a{margin-top:2px}[dir=rtl] .data-table th,[dir=rtl] .data-table td,[dir=rtl] .tt td.day{text-align:right}[dir=rtl] .data-table .num{text-align:left}
+ [dir=rtl] .pw-toggle{right:auto;left:6px}[dir=rtl] .legend i{margin-right:0;margin-left:5px}[dir=rtl] .warn,[dir=rtl] .err,[dir=rtl] .ok,[dir=rtl] .ai{border-left-width:1px;border-right-width:4px}
+ [dir=rtl] .warn{border-right-color:#d98e04}[dir=rtl] .err{border-right-color:var(--err)}[dir=rtl] .ok{border-right-color:var(--ok)}[dir=rtl] .ai{border-right-color:var(--pri)}
+ [dir=rtl] .login-card,[dir=rtl] .login-art{text-align:right}
+ .login-shell{position:relative}
+ .login-langs{position:absolute;top:14px;right:18px;display:flex;gap:4px}.login-langs a{font-size:13px;padding:4px 8px;border-radius:5px;text-decoration:none;color:var(--muted)}.login-langs a:hover,.login-langs a[aria-current]{background:#fff;color:var(--ink)}
+ [dir=rtl] .login-langs{right:auto;left:18px}
+</style>
+<script>/* language links remember the page you are on */
+document.addEventListener('DOMContentLoaded',function(){document.querySelectorAll('a[data-lang]').forEach(function(a){a.href='/lang/'+a.getAttribute('data-lang')+'?next='+encodeURIComponent(location.pathname+location.search);});});
+</script></head><body class="shell">
+<a class="skip" href="#main">{{t "Skip to content"}}</a>
 {{if not .Plain}}<header class="topbar noprint">
- <a class="brand" href="/"><span class="brand-mark"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M2.5 8.8h19M8.8 2.5v19" stroke="currentColor" stroke-width="1.6"/><rect x="10.6" y="10.6" width="5.4" height="5.4" rx="1" fill="#e0a43a"/></svg></span><span class="brand-name">{{if .Inst.Name}}{{.Inst.Name}}{{else}}Timetable Generator{{end}}</span></a>
- <nav class="nav" aria-label="Main">{{if .Inst.ID}}<a href="/i/{{.Inst.ID}}">Overview</a>{{end}}<a href="/">Institutions</a>{{if .User}}{{if eq .User.Role "admin"}}<a href="/admin">Admin</a>{{end}}{{end}}<a href="/api" title="JSON API">API</a></nav>
- <div class="user-menu">{{if .User}}<span class="who"><span class="avatar">{{slice .User.Username 0 1}}</span><span class="who-name">{{if .User.DisplayName}}{{.User.DisplayName}}{{else}}{{.User.Username}}{{end}}</span><span class="pill pill-role-{{.User.Role}}">{{.User.Role}}</span></span><form method="post" action="/logout"><button class="btn btn-ghost btn-sm">Sign out</button></form>{{else}}<a class="btn btn-ghost btn-sm" href="/login">Sign in</a>{{end}}</div>
+ <a class="brand" href="/"><span class="brand-mark"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M2.5 8.8h19M8.8 2.5v19" stroke="currentColor" stroke-width="1.6"/><rect x="10.6" y="10.6" width="5.4" height="5.4" rx="1" fill="#e0a43a"/></svg></span><span class="brand-name">{{if .Inst.Name}}{{.Inst.Name}}{{else}}{{t "Timetable Generator"}}{{end}}</span></a>
+ <nav class="nav" aria-label="{{t "Main"}}">{{if .Inst.ID}}<a href="/i/{{.Inst.ID}}">{{t "Overview"}}</a>{{end}}<a href="/">{{t "Institutions"}}</a>{{if .User}}{{if eq .User.Role "admin"}}<a href="/admin">{{t "Admin"}}</a>{{end}}{{end}}<a href="/api" title="{{t "JSON API"}}">{{t "API"}}</a></nav>
+ <div class="user-menu"><span class="langs" aria-label="Language">{{range langList}}<a href="/lang/{{.Code}}" data-lang="{{.Code}}" lang="{{.Code}}"{{if eq .Code lang}} aria-current="true"{{end}}>{{.Name}}</a>{{end}}</span>{{if .User}}<span class="who"><span class="avatar">{{slice .User.Username 0 1}}</span><span class="who-name">{{if .User.DisplayName}}{{.User.DisplayName}}{{else}}{{.User.Username}}{{end}}</span><span class="pill pill-role-{{.User.Role}}">{{.User.Role}}</span></span><form method="post" action="/logout"><button class="btn btn-ghost btn-sm">{{t "Sign out"}}</button></form>{{else}}<a class="btn btn-ghost btn-sm" href="/login">{{t "Sign in"}}</a>{{end}}</div>
 </header><main id="main" class="container">{{end}}{{end}}
 {{define "foot"}}{{if not .Plain}}</main>
-<footer class="site-foot noprint"><span>Timetable Generator</span><span>Open source, MIT licence</span><a href="https://mrmhthegreat.github.io/timetable-generator/">Documentation</a><a href="https://github.com/mrmhthegreat/timetable-generator">GitHub</a></footer>{{end}}</body></html>{{end}}
+<footer class="site-foot noprint"><span>{{t "Timetable Generator"}}</span><span>{{t "Open source, MIT licence"}}</span><a href="https://mrmhthegreat.github.io/timetable-generator/">{{t "Documentation"}}</a><a href="https://github.com/mrmhthegreat/timetable-generator">{{t "GitHub"}}</a></footer>{{end}}</body></html>{{end}}

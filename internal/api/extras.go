@@ -383,9 +383,17 @@ func (a *API) approveRun(c *fiber.Ctx) error {
 	var b struct {
 		ApprovedBy    string `json:"approved_by"`
 		EffectiveFrom string `json:"effective_from"`
+		Force         bool   `json:"force"`
 	}
 	if err := optBody(c, &b); err != nil {
 		return fail(c, err)
+	}
+	if conflicts, err := a.Gen.ApprovalConflicts(c.UserContext(), run); err != nil {
+		return fail(c, err)
+	} else if len(conflicts) > 0 && !b.Force {
+		return c.Status(422).JSON(fiber.Map{
+			"error":     "approving this timetable would double-book teachers who also teach in another institution: regenerate this run (it now avoids those times), or send {\"force\": true} to approve anyway",
+			"conflicts": conflicts, "can_force": true})
 	}
 	if b.ApprovedBy == "" {
 		b.ApprovedBy = a.who(c).Username

@@ -87,6 +87,7 @@ func (w *Web) editPage(c *fiber.Ctx) error {
 	pg.Locked = w.locked(c, run)
 	pg.Edit = !pg.Locked && (run.Status == "done" || run.Status == "partial")
 	pg.Notice = c.Query("msg")
+	pg.Undo = w.Store.CountSnapshots(ctx, run.ID)
 	pg.Next = c.OriginalURL()
 	typ, id := c.Query("type", "all"), int64(c.QueryInt("id", 0))
 	add := func(title string, f store.EntryFilter) error {

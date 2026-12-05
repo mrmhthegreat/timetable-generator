@@ -1,47 +1,47 @@
 {{template "head" .}}
 <div class="page-head"><div>
-<p class="crumbs noprint"><a href="/">Institutions</a> / {{.Inst.Name}}</p>
+<p class="crumbs noprint"><a href="/">{{t "Institutions"}}</a> / {{.Inst.Name}}</p>
 <h1 class="page-title">{{.Inst.Name}}</h1>
-<p class="subhead"><span class="pill pill-info">{{.Inst.Kind}}</span> {{range $k, $v := .Inst.Meta}}<span class="muted">{{$k}}: {{$v}}</span> {{end}}<span class="muted">Bell schedule: <b>{{.Inst.ActiveProfile}}</b></span></p></div>
-{{if .Downloads}}<div class="dl">{{range .Downloads}}<a class="btn btn-ghost btn-sm" href="{{.URL}}">Download {{.Label}}</a> {{end}}</div>{{end}}</div>
+<p class="subhead"><span class="pill pill-info">{{.Inst.Kind}}</span>{{if .Inst.Locked}} <span class="pill pill-warn">{{t "Frozen: no changes allowed"}}</span>{{end}} {{range $k, $v := .Inst.Meta}}<span class="muted">{{$k}}: {{$v}}</span> {{end}}<span class="muted">{{t "Bell schedule:"}} <b>{{.Inst.ActiveProfile}}</b></span></p></div>
+{{if .Downloads}}<div class="dl">{{range .Downloads}}<a class="btn btn-ghost btn-sm" href="{{.URL}}">{{t "Download"}} {{.Label}}</a> {{end}}</div>{{end}}</div>
 
 <div class="cols"><div>
-<div class="card"><h2>View a timetable</h2>
- <div class="quick"><a href="/i/{{.Inst.ID}}/view?type=all">All classes<small>Approved run, else the latest</small></a></div>
+<div class="card"><h2>{{t "View a timetable"}}</h2>
+ <div class="quick"><a href="/i/{{.Inst.ID}}/view?type=all">{{t "All classes"}}<small>{{t "Approved run, else the latest"}}</small></a></div>
  <form class="inline" action="/i/{{.Inst.ID}}/view"><input type="hidden" name="type" value="group">
-  <label>Class<select name="id">{{range .Groups}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select></label><button>Show</button></form>
+  <label>{{t "Class"}}<select name="id">{{range .Groups}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select></label><button>{{t "Show"}}</button></form>
  <form class="inline" action="/i/{{.Inst.ID}}/view"><input type="hidden" name="type" value="teacher">
-  <label>Teacher<select name="id">{{range .Teach}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select></label><button>Show</button></form>
+  <label>{{t "Teacher"}}<select name="id">{{range .Teach}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select></label><button>{{t "Show"}}</button></form>
  <form class="inline" action="/i/{{.Inst.ID}}/view"><input type="hidden" name="type" value="room">
-  <label>Room<select name="id">{{range .Rooms}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select></label><button>Show</button></form>
- {{if gt (len .Profiles) 1}}<p class="muted">Show times for: {{range .Profiles}}<a href="/i/{{$.Inst.ID}}/view?type=all&profile={{.}}">{{.}}</a> {{end}}</p>{{end}}
+  <label>{{t "Room"}}<select name="id">{{range .Rooms}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select></label><button>{{t "Show"}}</button></form>
+ {{if gt (len .Profiles) 1}}<p class="muted">{{t "Show times for:"}} {{range .Profiles}}<a href="/i/{{$.Inst.ID}}/view?type=all&profile={{.}}">{{.}}</a> {{end}}</p>{{end}}
 </div>
 
-<div class="card"><h2>Find free time</h2>
- <p class="muted">Free periods are shown in green.</p>
+<div class="card"><h2>{{t "Find free time"}}</h2>
+ <p class="muted">{{t "Free periods are shown in green."}}</p>
  <form class="inline" action="/i/{{.Inst.ID}}/free"><input type="hidden" name="type" value="teacher">
-  <label>Teacher<select name="id">{{range .Teach}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select></label><button>Show</button></form>
+  <label>{{t "Teacher"}}<select name="id">{{range .Teach}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select></label><button>{{t "Show"}}</button></form>
  <form class="inline" action="/i/{{.Inst.ID}}/free"><input type="hidden" name="type" value="group">
-  <label>Class<select name="id">{{range .Groups}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select></label><button>Show</button></form>
+  <label>{{t "Class"}}<select name="id">{{range .Groups}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select></label><button>{{t "Show"}}</button></form>
  <form class="inline" action="/i/{{.Inst.ID}}/free"><input type="hidden" name="type" value="room">
-  <label>Room<select name="id">{{range .Rooms}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select></label><button>Show</button></form>
+  <label>{{t "Room"}}<select name="id">{{range .Rooms}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select></label><button>{{t "Show"}}</button></form>
 </div>
 
-<div class="card"><h2>When is everyone free together?</h2>
+<div class="card"><h2>{{t "When is everyone free together?"}}</h2>
  <form class="inline" action="/i/{{.Inst.ID}}/check">
-  <label>Teacher<select name="teacher"><option value="">Any</option>{{range .Teach}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select></label>
-  <label>Class<select name="group"><option value="">Any</option>{{range .Groups}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select></label>
-  <label>Room<select name="room"><option value="">Any</option>{{range .Rooms}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select></label>
-  <button>Check</button></form>
+  <label>{{t "Teacher"}}<select name="teacher"><option value="">{{t "Any"}}</option>{{range .Teach}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select></label>
+  <label>{{t "Class"}}<select name="group"><option value="">{{t "Any"}}</option>{{range .Groups}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select></label>
+  <label>{{t "Room"}}<select name="room"><option value="">{{t "Any"}}</option>{{range .Rooms}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select></label>
+  <button>{{t "Check"}}</button></form>
 </div></div>
 
-<div class="section"><header><h2>Generated runs</h2></header>
-{{if .Runs}}<div class="table-wrap"><table class="data-table"><thead><tr><th>Run</th><th>Status</th><th>Placed</th><th></th></tr></thead><tbody>
+<div class="section"><header><h2>{{t "Generated runs"}}</h2></header>
+{{if .Runs}}<div class="table-wrap"><table class="data-table"><thead><tr><th>{{t "Run"}}</th><th>{{t "Status"}}</th><th>{{t "Placed"}}</th><th></th></tr></thead><tbody>
 {{range .Runs}}<tr><td>#{{.ID}}</td>
  <td><span class="pill {{if eq .Status "done"}}pill-ok{{else if eq .Status "partial"}}pill-warn{{else if eq .Status "failed"}}pill-err{{else}}pill-info{{end}}">{{.Status}}</span></td>
  <td>{{if .Total}}<progress value="{{.Placed}}" max="{{.Total}}"></progress> {{end}}{{.Placed}}/{{.Total}}</td>
- <td class="num"><a href="/i/{{$.Inst.ID}}/runs/{{.ID}}">Report</a>{{if or (eq .Status "done") (eq .Status "partial")}} · <a href="/i/{{$.Inst.ID}}/view?type=all&run={{.ID}}">View</a>{{if $.CanEdit}} · <a href="/i/{{$.Inst.ID}}/runs/{{.ID}}/edit">Edit</a>{{end}}{{end}}</td></tr>
+ <td class="num"><a href="/i/{{$.Inst.ID}}/runs/{{.ID}}">{{t "Report"}}</a>{{if or (eq .Status "done") (eq .Status "partial")}} · <a href="/i/{{$.Inst.ID}}/view?type=all&run={{.ID}}">{{t "View"}}</a>{{if $.CanEdit}} · <a href="/i/{{$.Inst.ID}}/runs/{{.ID}}/edit">{{t "Edit"}}</a>{{end}}{{end}}</td></tr>
 {{end}}</tbody></table></div>
-{{else}}<p class="empty">No timetable has been generated yet.<br><span class="small">POST /api/institutions/{{.Inst.ID}}/generate</span></p>{{end}}</div>
+{{else}}<p class="empty">{{t "No timetable has been generated yet."}}<br><span class="small">POST /api/institutions/{{.Inst.ID}}/generate</span></p>{{end}}</div>
 </div>
 {{template "foot" .}}

@@ -25,6 +25,9 @@ func (w *Web) session(c *fiber.Ctx) (*store.User, string) {
 	if err != nil {
 		return nil, ""
 	}
+	if u.Role == store.RoleAdmin && !w.adminOK(c) {
+		return nil, "" // an administrator session is only honoured from allowed networks
+	}
 	return &u, tok
 }
 
@@ -35,7 +38,7 @@ func canAccess(u *store.User, inst store.Institution) bool {
 // gate protects institutions that switched off public viewing.
 // done=true means a response (redirect or error) was already written.
 func (w *Web) gate(c *fiber.Ctx, inst store.Institution) (done bool, err error) {
-	if inst.PublicPages {
+	if inst.PublicPages && !w.RequireLogin {
 		return false, nil
 	}
 	u, _ := w.session(c)
@@ -57,6 +60,9 @@ func (w *Web) editor(c *fiber.Ctx, inst store.Institution) (u *store.User, token
 	if !canAccess(u, inst) || !auth.Allows(u.Role, store.RoleEditor) {
 		return nil, "", true, c.Status(403).SendString("Editing needs an editor, owner or administrator account for this institution.")
 	}
+	if inst.Locked {
+		return nil, "", true, c.Status(423).SendString("This institution is frozen, so nothing can be changed. An owner can unfreeze it.")
+	}
 	return u, token, false, nil
 }
 
@@ -72,12 +78,19 @@ func safeNext(n string) string {
 	return n
 }
 
+// ForceSecureCookies marks the session cookie Secure even when the request looks like plain http (set when HTTPS is enforced).
+var ForceSecureCookies bool
+
 func secure(c *fiber.Ctx) bool {
-	return c.Protocol() == "https" || c.Get("X-Forwarded-Proto") == "https"
+	return ForceSecureCookies || c.Protocol() == "https" || c.Get("X-Forwarded-Proto") == "https"
 }
 
 func (w *Web) loginForm(c *fiber.Ctx) error {
-	return w.render(c, "login.html", Page{Next: safeNext(c.Query("next", "/")), Plain: true})
+	pg := Page{Next: safeNext(c.Query("next", "/")), Plain: true, CanReset: w.resetOn()}
+	if c.Query("reset") == "1" {
+		pg.Notice = "Your password was changed. Sign in with the new one."
+	}
+	return w.render(c, "login.html", pg)
 }
 
 func (w *Web) login(c *fiber.Ctx) error {
@@ -87,7 +100,7 @@ func (w *Web) login(c *fiber.Ctx) error {
 	ctx := c.UserContext()
 	fail := func(status int, msg string) error {
 		c.Status(status)
-		return w.render(c, "login.html", Page{Next: next, Error: msg, Username: name, Plain: true})
+		return w.render(c, "login.html", Page{Next: next, Error: msg, Username: name, Plain: true, CanReset: w.resetOn()})
 	}
 	th := w.Throttle
 	uk, ik := "u:"+name, "ip:"+c.IP()
@@ -108,6 +121,16 @@ func (w *Web) login(c *fiber.Ctx) error {
 		th.IP.Fail(ik)
 		_ = w.Store.Audit(ctx, u.InstitutionID, u.ID, name, "auth.login_failed", "web, ip "+c.IP())
 		return fail(401, "Wrong username or password.")
+	}
+	if u.Role == store.RoleAdmin && !w.adminOK(c) {
+		_ = w.Store.Audit(ctx, u.InstitutionID, u.ID, u.Username, "auth.admin_blocked", "web, ip "+c.IP())
+		return fail(403, "Administrator sign-in is not allowed from this network or location.")
+	}
+	if required, ok := auth.SecondFactor(ctx, w.Store, u.ID, c.FormValue("code")); required && !ok {
+		th.User.Fail(uk)
+		th.IP.Fail(ik)
+		_ = w.Store.Audit(ctx, u.InstitutionID, u.ID, u.Username, "auth.2fa_failed", "web, ip "+c.IP())
+		return fail(401, "Wrong or missing authentication code. Enter the 6-digit code from your authenticator app.")
 	}
 	th.User.Reset(uk)
 	token, tokenHash := auth.NewToken()

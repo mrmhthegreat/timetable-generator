@@ -4,6 +4,8 @@ import (
 	_ "embed"
 	"fmt"
 	"io"
+	"log"
+	"os"
 	"strings"
 	"time"
 
@@ -30,7 +32,7 @@ func fill(p *fpdf.Fpdf, c rgb) { p.SetFillColor(c.r, c.g, c.b) }
 
 // fit shortens text with an ellipsis so it never spills out of a cell.
 func fit(p *fpdf.Fpdf, s string, w float64) string {
-	s = strings.TrimSpace(s)
+	s = PrepareRTL(strings.TrimSpace(s))
 	if p.GetStringWidth(s) <= w {
 		return s
 	}
@@ -49,8 +51,25 @@ func PDF(w io.Writer, d Doc) error {
 	p := fpdf.New("L", "mm", "A4", "")
 	p.SetMargins(10, 10, 10)
 	p.SetAutoPageBreak(false, 0)
-	p.AddUTF8FontFromBytes("DejaVu", "", fontRegular)
-	p.AddUTF8FontFromBytes("DejaVu", "B", fontBold)
+	reg, bold := fontRegular, fontBold
+	// PDF_FONT_REGULAR / PDF_FONT_BOLD replace the bundled font, for example with
+	// Noto Naskh Arabic, which has every Urdu and Arabic letter.
+	if path := os.Getenv("PDF_FONT_REGULAR"); path != "" {
+		if b, err := os.ReadFile(path); err == nil {
+			reg, bold = b, b
+		} else {
+			log.Printf("PDF_FONT_REGULAR %s: %v (using the bundled font)", path, err)
+		}
+	}
+	if path := os.Getenv("PDF_FONT_BOLD"); path != "" {
+		if b, err := os.ReadFile(path); err == nil {
+			bold = b
+		} else {
+			log.Printf("PDF_FONT_BOLD %s: %v", path, err)
+		}
+	}
+	p.AddUTF8FontFromBytes("DejaVu", "", reg)
+	p.AddUTF8FontFromBytes("DejaVu", "B", bold)
 	p.SetTitle(firstOr(d.Banner, "Timetable"), true)
 	p.SetCreator("timetable", true)
 	p.AliasNbPages("{nb}")

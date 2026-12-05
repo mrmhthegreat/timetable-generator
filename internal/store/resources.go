@@ -67,6 +67,9 @@ func (s *Store) UpdateRoom(ctx context.Context, instID int64, r Room) error {
 
 // ---- teachers ----
 
+// NormalizePersonKey makes keys compare reliably ("Ali@School.edu " == "ali@school.edu").
+func NormalizePersonKey(k string) string { return strings.ToLower(strings.TrimSpace(k)) }
+
 func (s *Store) CreateTeacher(ctx context.Context, instID int64, t Teacher) (Teacher, error) {
 	if err := need(t.Name, "name"); err != nil {
 		return t, err
@@ -74,13 +77,14 @@ func (s *Store) CreateTeacher(ctx context.Context, instID int64, t Teacher) (Tea
 	if err := nonNeg(t.MaxPerDay, t.MaxPerWeek); err != nil {
 		return t, err
 	}
-	id, err := s.c().insertID(ctx, `INSERT INTO teachers (institution_id, name, max_per_day, max_per_week) VALUES (?,?,?,?)`, instID, t.Name, t.MaxPerDay, t.MaxPerWeek)
+	t.PersonKey = NormalizePersonKey(t.PersonKey)
+	id, err := s.c().insertID(ctx, `INSERT INTO teachers (institution_id, name, max_per_day, max_per_week, person_key) VALUES (?,?,?,?,?)`, instID, t.Name, t.MaxPerDay, t.MaxPerWeek, t.PersonKey)
 	t.ID = id
 	return t, err
 }
 
 func (s *Store) ListTeachers(ctx context.Context, instID int64) ([]Teacher, error) {
-	rows, err := s.c().query(ctx, `SELECT id, name, max_per_day, max_per_week FROM teachers WHERE institution_id=? ORDER BY name`, instID)
+	rows, err := s.c().query(ctx, `SELECT id, name, max_per_day, max_per_week, person_key FROM teachers WHERE institution_id=? ORDER BY name`, instID)
 	if err != nil {
 		return nil, err
 	}
@@ -88,7 +92,7 @@ func (s *Store) ListTeachers(ctx context.Context, instID int64) ([]Teacher, erro
 	out := []Teacher{}
 	for rows.Next() {
 		var t Teacher
-		if err := rows.Scan(&t.ID, &t.Name, &t.MaxPerDay, &t.MaxPerWeek); err != nil {
+		if err := rows.Scan(&t.ID, &t.Name, &t.MaxPerDay, &t.MaxPerWeek, &t.PersonKey); err != nil {
 			return nil, err
 		}
 		out = append(out, t)
@@ -103,7 +107,7 @@ func (s *Store) UpdateTeacher(ctx context.Context, instID int64, t Teacher) erro
 	if err := nonNeg(t.MaxPerDay, t.MaxPerWeek); err != nil {
 		return err
 	}
-	return s.affect(ctx, `UPDATE teachers SET name=?, max_per_day=?, max_per_week=? WHERE id=? AND institution_id=?`, t.Name, t.MaxPerDay, t.MaxPerWeek, t.ID, instID)
+	return s.affect(ctx, `UPDATE teachers SET name=?, max_per_day=?, max_per_week=?, person_key=? WHERE id=? AND institution_id=?`, t.Name, t.MaxPerDay, t.MaxPerWeek, NormalizePersonKey(t.PersonKey), t.ID, instID)
 }
 
 // ---- groups (classes / sections / semesters) ----

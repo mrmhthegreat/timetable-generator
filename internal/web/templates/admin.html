@@ -1,62 +1,62 @@
 {{template "head" .}}
-<div class="page-head"><div><h1 class="page-title">Administration</h1>
-<p class="subhead">Everything on this installation at a glance. The same data is available from the JSON API under <a href="/api">/api</a>.</p></div>
+<div class="page-head"><div><h1 class="page-title">{{t "Administration"}}</h1>
+<p class="subhead">{{t "Everything on this installation at a glance. The same data is available from the JSON API under"}} <a href="/api">/api</a>.</p></div>
 <div><span class="pill">{{.Version}}</span> <span class="pill">{{.Dialect}}</span></div></div>
 
 <div class="admin-wrap">
-<nav class="side noprint" aria-label="Sections">
-  <span class="grp">Overview</span>
-  <a href="#summary">Summary</a>
-  <span class="grp">Manage</span>
-  <a href="#institutions">Institutions</a>
-  <a href="#users">Users</a>
-  <span class="grp">Monitor</span>
-  <a href="#activity">Activity</a>
-  <a href="#system">System</a>
+<nav class="side noprint" aria-label="{{t "Sections"}}">
+  <span class="grp">{{t "Overview"}}</span>
+  <a href="#summary">{{t "Summary"}}</a>
+  <span class="grp">{{t "Manage"}}</span>
+  <a href="#institutions">{{t "Institutions"}}</a>
+  <a href="#users">{{t "Users"}}</a>
+  <span class="grp">{{t "Monitor"}}</span>
+  <a href="#activity">{{t "Activity"}}</a>
+  <a href="#system">{{t "System"}}</a>
 </nav>
 
 <div>
 <div class="tiles" id="summary">
   <div class="tile">
-    <p class="tile-label">Institutions</p>
+    <p class="tile-label">{{t "Institutions"}}</p>
     <p class="tile-value">{{.Stats.Institutions}}</p>
-    <p class="tile-note">on this installation</p>
+    <p class="tile-note">{{t "on this installation"}}</p>
   </div>
   <div class="tile">
-    <p class="tile-label">Users</p>
+    <p class="tile-label">{{t "Users"}}</p>
     <p class="tile-value">{{.Stats.Users}}</p>
-    <p class="tile-note">{{.Stats.UsersActive}} active</p>
+    <p class="tile-note">{{.Stats.UsersActive}} {{t "active"}}</p>
   </div>
   <div class="tile">
-    <p class="tile-label">Generation runs</p>
+    <p class="tile-label">{{t "Generation runs"}}</p>
     <p class="tile-value">{{.Stats.Runs}}</p>
-    <p class="tile-note">{{.Stats.RunsDone}} finished</p>
+    <p class="tile-note">{{.Stats.RunsDone}} {{t "finished"}}</p>
   </div>
-  {{if .AI.Configured}}{{if .AI.Reachable}}<div class="tile t-ok"><p class="tile-label">AI helper</p><p class="tile-value sm">Online</p>
+  {{if .AI.Configured}}{{if .AI.Reachable}}<div class="tile t-ok"><p class="tile-label">{{t "AI helper"}}</p><p class="tile-value sm">{{t "Online"}}</p>
     <p class="tile-note">{{.AI.Model}}{{if not .AI.HasModel}} (model not installed){{end}}</p></div>
-  {{else}}<div class="tile t-warn"><p class="tile-label">AI helper</p><p class="tile-value sm">Offline</p>
-    <p class="tile-note">{{.AI.Model}}: check that Ollama is running</p></div>{{end}}
-  {{else}}<div class="tile t-off"><p class="tile-label">AI helper</p><p class="tile-value sm">Not enabled</p>
-    <p class="tile-note">Optional. Set AI_PROVIDER=ollama</p></div>{{end}}
+  {{else}}<div class="tile t-warn"><p class="tile-label">{{t "AI helper"}}</p><p class="tile-value sm">{{t "Offline"}}</p>
+    <p class="tile-note">{{.AI.Model}}{{t ": check that Ollama is running"}}</p></div>{{end}}
+  {{else}}<div class="tile t-off"><p class="tile-label">{{t "AI helper"}}</p><p class="tile-value sm">{{t "Not enabled"}}</p>
+    <p class="tile-note">{{t "Optional. Set AI_PROVIDER=ollama"}}</p></div>{{end}}
 </div>
 
 <section class="section" id="institutions">
-  <header><h2>Institutions</h2>
-    <div class="tools noprint"><input type="search" placeholder="Filter institutions" aria-label="Filter institutions" data-filter="tbl-inst"></div></header>
+  <header><h2>{{t "Institutions"}}</h2>
+    <div class="tools noprint"><input type="search" placeholder="{{t "Filter institutions"}}" aria-label="{{t "Filter institutions"}}" data-filter="tbl-inst"></div></header>
   {{if .Insts}}<div class="table-wrap"><table class="data-table" id="tbl-inst">
-    <thead><tr><th class="num">ID</th><th>Name</th><th>Kind</th><th>Pages</th><th>Created</th><th></th></tr></thead>
+    <thead><tr><th class="num">{{t "ID"}}</th><th>{{t "Name"}}</th><th>{{t "Kind"}}</th><th>{{t "Pages"}}</th><th>{{t "Created"}}</th><th></th></tr></thead>
     <tbody>
     {{range .Insts}}<tr>
       <td class="num">{{.ID}}</td>
-      <td><a href="/i/{{.ID}}">{{.Name}}</a></td>
+      <td><a href="/i/{{.ID}}">{{.Name}}</a>{{if .Locked}} <span class="pill pill-warn">{{t "Frozen"}}</span>{{end}}</td>
       <td>{{.Kind}}</td>
-      <td>{{if .PublicPages}}<span class="pill pill-public">Public</span>{{else}}<span class="pill pill-private">Sign-in required</span>{{end}}</td>
+      <td>{{if .PublicPages}}<span class="pill pill-public">{{t "Public"}}</span>{{else}}<span class="pill pill-private">{{t "Sign-in required"}}</span>{{end}}</td>
       <td class="muted">{{.CreatedAt}}</td>
-      <td class="num"><a class="btn btn-ghost btn-sm" href="/i/{{.ID}}">Open</a></td>
+      <td class="num"><a class="btn btn-ghost btn-sm" href="/i/{{.ID}}">{{t "Open"}}</a></td>
     </tr>{{end}}
     </tbody></table></div>
-  {{else}}<p class="empty">No institutions yet.</p>{{end}}
-  <details class="help"{{if not .Insts}} open{{end}}><summary>Create an institution</summary>
+  {{else}}<p class="empty">{{t "No institutions yet."}}</p>{{end}}
+  <details class="help"{{if not .Insts}} open{{end}}><summary>{{t "Create an institution"}}</summary>
 <pre class="code">curl -X POST http://localhost:8080/api/institutions \
   -H "Authorization: Bearer $ADMIN_KEY" \
   -H "Content-Type: application/json" \
@@ -64,22 +64,22 @@
 </section>
 
 <section class="section" id="users">
-  <header><h2>Users</h2>
-    <div class="tools noprint"><input type="search" placeholder="Filter users" aria-label="Filter users" data-filter="tbl-users"></div></header>
+  <header><h2>{{t "Users"}}</h2>
+    <div class="tools noprint"><input type="search" placeholder="{{t "Filter users"}}" aria-label="{{t "Filter users"}}" data-filter="tbl-users"></div></header>
   {{if .Users}}<div class="table-wrap"><table class="data-table" id="tbl-users">
-    <thead><tr><th>Username</th><th>Display name</th><th>Role</th><th>Institution</th><th>Last sign-in</th><th>Status</th></tr></thead>
+    <thead><tr><th>{{t "Username"}}</th><th>{{t "Display name"}}</th><th>{{t "Role"}}</th><th>{{t "Institution"}}</th><th>{{t "Last sign-in"}}</th><th>{{t "Status"}}</th></tr></thead>
     <tbody>
     {{range .Users}}<tr>
       <td><b>{{.Username}}</b></td>
-      <td>{{if .DisplayName}}{{.DisplayName}}{{else}}<span class="muted">Not set</span>{{end}}</td>
+      <td>{{if .DisplayName}}{{.DisplayName}}{{else}}<span class="muted">{{t "Not set"}}</span>{{end}}</td>
       <td><span class="pill pill-role-{{.Role}}">{{.Role}}</span></td>
-      <td>{{if .InstitutionID}}{{if index $.InstNames .InstitutionID}}<a href="/i/{{.InstitutionID}}">{{index $.InstNames .InstitutionID}}</a>{{else}}#{{.InstitutionID}}{{end}}{{else}}<span class="muted">All institutions</span>{{end}}</td>
-      <td class="muted">{{if .LastLogin}}{{.LastLogin}}{{else}}Never{{end}}</td>
-      <td>{{if .Active}}<span class="pill pill-ok"><span class="dot"></span>Active</span>{{else}}<span class="pill pill-err"><span class="dot"></span>Disabled</span>{{end}}</td>
+      <td>{{if .InstitutionID}}{{if index $.InstNames .InstitutionID}}<a href="/i/{{.InstitutionID}}">{{index $.InstNames .InstitutionID}}</a>{{else}}#{{.InstitutionID}}{{end}}{{else}}<span class="muted">{{t "All institutions"}}</span>{{end}}</td>
+      <td class="muted">{{if .LastLogin}}{{.LastLogin}}{{else}}{{t "Never"}}{{end}}</td>
+      <td>{{if .Active}}<span class="pill pill-ok"><span class="dot"></span>{{t "Active"}}</span>{{else}}<span class="pill pill-err"><span class="dot"></span>{{t "Disabled"}}</span>{{end}}</td>
     </tr>{{end}}
     </tbody></table></div>
-  {{else}}<p class="empty">No users yet.</p>{{end}}
-  <details class="help"><summary>Add a user</summary>
+  {{else}}<p class="empty">{{t "No users yet."}}</p>{{end}}
+  <details class="help"><summary>{{t "Add a user"}}</summary>
 <pre class="code"># command line
 timetable create-user -username ali -role editor -institution 1
 
@@ -96,30 +96,30 @@ curl -X PATCH http://localhost:8080/api/users/7 \
 </section>
 
 <section class="section" id="activity">
-  <header><h2>Recent activity</h2><span class="muted small">Last {{.AuditLimit}} events, all institutions</span></header>
+  <header><h2>{{t "Recent activity"}}</h2><span class="muted small">{{.AuditLimit}} {{t "latest events, all institutions"}}</span></header>
   {{if .Audit}}<div class="table-wrap"><table class="data-table">
-    <thead><tr><th>When</th><th>Who</th><th>Action</th><th>Detail</th><th class="num">Institution</th></tr></thead>
+    <thead><tr><th>{{t "When"}}</th><th>{{t "Who"}}</th><th>{{t "Action"}}</th><th>{{t "Detail"}}</th><th class="num">{{t "Institution"}}</th></tr></thead>
     <tbody>
     {{range .Audit}}<tr>
       <td class="muted" style="white-space:nowrap">{{.At}}</td>
       <td>{{.Actor}}</td>
       <td><span class="pill">{{.Action}}</span></td>
       <td>{{.Detail}}</td>
-      <td class="num">{{if .InstitutionID}}{{.InstitutionID}}{{else}}<span class="muted">None</span>{{end}}</td>
+      <td class="num">{{if .InstitutionID}}{{.InstitutionID}}{{else}}<span class="muted">{{t "None"}}</span>{{end}}</td>
     </tr>{{end}}
     </tbody></table></div>
-  {{else}}<p class="empty">Nothing has happened yet.</p>{{end}}
+  {{else}}<p class="empty">{{t "Nothing has happened yet."}}</p>{{end}}
 </section>
 
 <section class="section" id="system">
-  <header><h2>System</h2></header>
+  <header><h2>{{t "System"}}</h2></header>
   <dl class="kv">
-    <dt>Version</dt><dd>{{.Version}}</dd>
-    <dt>Database</dt><dd>{{.Dialect}}</dd>
-    <dt>Health check</dt><dd><a href="/health">/health</a></dd>
-    <dt>JSON API</dt><dd><a href="/api">/api</a></dd>
-    <dt>Documentation</dt><dd><a href="https://mrmhthegreat.github.io/timetable-generator/">mrmhthegreat.github.io/timetable-generator</a></dd>
-    <dt>AI helper</dt><dd>{{if .AI.Configured}}{{.AI.Model}}, {{if .AI.Reachable}}reachable{{else}}not reachable{{end}}{{if .AI.Error}} <span class="muted">({{.AI.Error}})</span>{{end}}{{else}}Not enabled{{end}}</dd>
+    <dt>{{t "Version"}}</dt><dd>{{.Version}}</dd>
+    <dt>{{t "Database"}}</dt><dd>{{.Dialect}}</dd>
+    <dt>{{t "Health check"}}</dt><dd><a href="/health">/health</a></dd>
+    <dt>{{t "JSON API"}}</dt><dd><a href="/api">/api</a></dd>
+    <dt>{{t "Documentation"}}</dt><dd><a href="https://mrmhthegreat.github.io/timetable-generator/">mrmhthegreat.github.io/timetable-generator</a></dd>
+    <dt>{{t "AI helper"}}</dt><dd>{{if .AI.Configured}}{{.AI.Model}}, {{if .AI.Reachable}}{{t "reachable"}}{{else}}{{t "not reachable"}}{{end}}{{if .AI.Error}} <span class="muted">({{.AI.Error}})</span>{{end}}{{else}}{{t "Not enabled"}}{{end}}</dd>
   </dl>
 </section>
 </div></div>

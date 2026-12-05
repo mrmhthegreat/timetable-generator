@@ -189,4 +189,35 @@ CREATE TABLE IF NOT EXISTS audit_log (
     at             TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_audit_inst ON audit_log (institution_id, id);
+`, `
+-- v3: the same real person working in several institutions (shared teachers)
+ALTER TABLE teachers ADD COLUMN person_key TEXT NOT NULL DEFAULT '';
+CREATE INDEX IF NOT EXISTS idx_teachers_person ON teachers (person_key);
+`, `
+-- v4: two-factor sign-in, e-mail addresses, password reset, frozen institutions, undo history
+ALTER TABLE users ADD COLUMN email        TEXT    NOT NULL DEFAULT '';
+ALTER TABLE users ADD COLUMN totp_secret  TEXT    NOT NULL DEFAULT '';
+ALTER TABLE users ADD COLUMN totp_enabled BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE users ADD COLUMN totp_last    BIGINT  NOT NULL DEFAULT 0;
+ALTER TABLE institutions ADD COLUMN locked BOOLEAN NOT NULL DEFAULT FALSE;
+
+CREATE TABLE IF NOT EXISTS password_resets (
+    token_hash TEXT PRIMARY KEY,   -- only a hash of the emailed token is stored
+    user_id    BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    expires_at TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
+
+-- A copy of a run's sessions taken just before each hand edit, so the edit can be undone.
+CREATE TABLE IF NOT EXISTS run_snapshots (
+    id         {{ID}},
+    run_id     BIGINT NOT NULL REFERENCES generation_runs(id) ON DELETE CASCADE,
+    actor      TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL,
+    placed     INTEGER NOT NULL,
+    total      INTEGER NOT NULL,
+    status     TEXT NOT NULL,
+    entries    TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_snapshots_run ON run_snapshots (run_id, id);
 `}

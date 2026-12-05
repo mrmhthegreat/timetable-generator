@@ -10,6 +10,8 @@ services:
       ADMIN_KEY: change-me
       ADMIN_USER: admin
       ADMIN_PASSWORD: change-me-too-please
+      REQUIRE_LOGIN: "true"                # every page needs a sign-in
+      # ADMIN_ALLOW_IPS: 203.0.113.0/24     # administrators only from these addresses
       # AI_PROVIDER: ollama
       # OLLAMA_URL: http://host.docker.internal:11434
       # OLLAMA_MODEL: llama3.1

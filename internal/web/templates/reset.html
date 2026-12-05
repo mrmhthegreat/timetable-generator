@@ -1,0 +1,14 @@
+{{template "head" .}}
+<div class="login-shell" style="grid-template-columns:1fr"><div class="login-panel"><div class="login-card">
+  <div class="login-brand"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="4" fill="none" stroke="#101c2e" stroke-width="1.6"/><path d="M2.5 8.8h19M8.8 2.5v19" stroke="#101c2e" stroke-width="1.6"/><rect x="10.6" y="10.6" width="5.4" height="5.4" rx="1" fill="#e0a43a"/></svg>{{t "Timetable Generator"}}</div>
+  <h1 class="login-title">{{t "Choose a new password"}}</h1>
+  <p class="login-sub">{{t "Use 8 to 72 characters. You will be signed out everywhere else."}}</p>
+  {{if .Error}}<div class="err" role="alert">{{t .Error}}</div>{{end}}
+  <form method="post" action="/reset" class="login">
+    <input type="hidden" name="token" value="{{.Next}}">
+    <div class="field"><label for="password">{{t "New password"}}</label><input id="password" type="password" name="password" autocomplete="new-password" autofocus></div>
+    <div class="field"><label for="password2">{{t "New password again"}}</label><input id="password2" type="password" name="password2" autocomplete="new-password"></div>
+    <button class="btn btn-primary" type="submit">{{t "Change password"}}</button>
+  </form>
+</div></div></div>
+{{template "foot" .}}

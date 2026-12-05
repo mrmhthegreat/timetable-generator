@@ -25,7 +25,7 @@
 {"@type":"FAQPage","mainEntity":[
 {"@type":"Question","name":"Is Timetable Generator free?","acceptedAnswer":{"@type":"Answer","text":"Yes. It is open source under the MIT licence, free for schools, colleges, universities and anyone else."}},
 {"@type":"Question","name":"Which platforms does it run on?","acceptedAnswer":{"@type":"Answer","text":"Linux, macOS and Windows on Intel/AMD and ARM, plus a Docker image. Releases are single files with nothing else to install."}},
-{"@type":"Question","name":"Can several schools or departments share one installation?","acceptedAnswer":{"@type":"Answer","text":"Yes. Each institution has its own bell schedule, rules, people and API key."}},
+{"@type":"Question","name":"Can several schools or departments share one installation?","acceptedAnswer":{"@type":"Answer","text":"Yes. Each institution has its own bell schedule, rules, people and API key. A teacher who works in two can be linked so they are never double booked."}},
 {"@type":"Question","name":"Can I import my teachers and subjects from Excel?","acceptedAnswer":{"@type":"Answer","text":"Yes. Import accepts CSV and Excel (.xlsx) files with flexible column names."}}]}]}
 </script>
 </head><body>
@@ -66,9 +66,14 @@
   <div class="feature"><h3>Edit by drag and drop</h3><p>Move a session to a free period, or see every clash-free alternative. A clash is never allowed; a bent rule needs a confirmation and is recorded.</p></div>
   <div class="feature"><h3>PDF and Excel export</h3><p>One landscape page or sheet per class, teacher or room, with merged double periods and a filterable all-sessions sheet.</p></div>
   <div class="feature"><h3>Import from a spreadsheet</h3><p>CSV or Excel files with flexible column names, credit-hour conversion and a dry-run mode that saves nothing.</p></div>
-  <div class="feature"><h3>Roles and an audit trail</h3><p>Viewer, editor, owner and admin roles, lockout after repeated wrong passwords, CSRF protection, and a record of every important action.</p></div>
+  <div class="feature"><h3>Roles and an audit trail</h3><p>Viewer, editor, owner and admin roles, two-factor sign-in, password reset by email, lockout after repeated wrong passwords, CSRF protection, and a record of every important action.</p></div>
   <div class="feature"><h3>Bell-schedule profiles</h3><p>Switch to Ramadan, summer or exam times without touching the timetable itself. Only the clock times change.</p></div>
   <div class="feature"><h3>SQLite or PostgreSQL</h3><p>Zero setup on one computer, or PostgreSQL on a server. The same code and tests run on both.</p></div>
+  <div class="feature"><h3>Lock it to your network</h3><p>Allow only certain IP ranges, countries or cities, restrict administrators to known addresses, and require a sign-in on every page.</p></div>
+  <div class="feature"><h3>Urdu and Arabic</h3><p>The interface runs in English, Urdu and Arabic, right to left, and PDFs join Arabic and Urdu letters correctly.</p></div>
+  <div class="feature"><h3>Undo and substitutes</h3><p>Undo any hand edit, find who is free to cover an absent teacher, and freeze an institution so nothing changes mid-term.</p></div>
+  <div class="feature"><h3>Teachers in two places</h3><p>Give a teacher the same key in two institutions and they are never booked at the same clock time in both approved timetables.</p></div>
+  <div class="feature"><h3>Secure by default</h3><p>Listens on this computer only until the first administrator exists, with security headers, a rate limit and sign-in lockout built in.</p></div>
   <div class="feature"><h3>Optional local AI</h3><p>Connect Ollama for hints, explanations and column mapping. The AI advises; the solver and checker decide.</p></div>
  </div>
 </div></section>
@@ -102,7 +107,7 @@
   <details><summary>Is it free?</summary><p>Yes. It is open source under the MIT licence, free for schools, colleges, universities and anyone else.</p></details>
   <details><summary>Can several schools or departments share one installation?</summary><p>Yes. Each institution has its own bell schedule, rules, people and API key. A person belongs to one institution; a teacher who works in two has a record in each.</p></details>
   <details><summary>Can I import from Excel?</summary><p>Yes. Import accepts CSV and Excel (.xlsx). The first worksheet with content is read, and the first row must be the header row.</p></details>
-  <details><summary>What are the current limitations?</summary><p>Urdu and Arabic text is not shaped correctly in PDF export. A teacher shared between two institutions is not protected against being booked in both at once. Password reset is done by an owner or administrator, not by email. The <a href="docs/limitations.html">limitations page</a> lists each one.</p></details>
+  <details><summary>What are the current limitations?</summary><p>The bundled PDF font lacks two Urdu letters unless you supply a font, two-factor setup is command-line only, and city and country locks rely on approximate IP location. The <a href="docs/limitations.html">limitations page</a> lists each one.</p></details>
   <details><summary>Does it need the internet or an AI service?</summary><p>No. It runs entirely on your own computer or server. The AI helper is optional and uses a local Ollama install.</p></details>
  </div>
 </div></section>

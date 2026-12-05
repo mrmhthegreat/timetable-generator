@@ -67,6 +67,13 @@ func (LockedError) Error() string {
 	return "this run is approved, so it is locked: copy it (POST .../copy) and edit the copy, or revoke the approval first"
 }
 
+// FrozenError: the institution is frozen, so nothing may change.
+type FrozenError struct{}
+
+func (FrozenError) Error() string {
+	return `this institution is frozen: no changes are allowed until an owner unfreezes it (PATCH /institutions/:id {"locked": false})`
+}
+
 var editMu sync.Mutex // edits are read-modify-write: do one at a time
 
 // ---- making messages readable ----
@@ -175,6 +182,9 @@ func (g *Generator) editable(ctx context.Context, runID int64) (store.Run, error
 	run, err := g.Store.GetRun(ctx, runID)
 	if err != nil {
 		return run, err
+	}
+	if in, err := g.Store.GetInstitution(ctx, run.InstitutionID); err == nil && in.Locked {
+		return run, FrozenError{}
 	}
 	if run.Status != "done" && run.Status != "partial" {
 		return run, store.InvalidError{Msg: `only a finished run (status "done" or "partial") can be edited; this one is "` + run.Status + `"`}
@@ -335,6 +345,10 @@ func (g *Generator) EditRun(ctx context.Context, runID int64, req EditRequest, a
 	added, err := g.Store.ApplyEntryChanges(ctx, runID, ch)
 	if err != nil {
 		return res, err
+	}
+	// remember how it was, so this edit can be undone
+	if serr := g.Store.SaveSnapshot(ctx, runID, actor, run.Placed, run.Total, run.Status, raw); serr != nil {
+		fmt.Println("snapshot:", serr)
 	}
 	detail, _ := json.Marshal(req)
 	if aerr := g.Store.Audit(ctx, run.InstitutionID, actorID, actor, "timetable.edit", fmt.Sprintf("run %d: %s", runID, detail)); aerr != nil {

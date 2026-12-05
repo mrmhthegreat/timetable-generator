@@ -8,6 +8,7 @@ import (
 	"github.com/gofiber/fiber/v2"
 
 	"github.com/mrmhthegreat/timetable-generator/internal/auth"
+	"github.com/mrmhthegreat/timetable-generator/internal/service"
 	"github.com/mrmhthegreat/timetable-generator/internal/store"
 )
 
@@ -62,11 +63,17 @@ func (a *API) auth(c *fiber.Ctx) error {
 			if err != nil {
 				return unauthorized(c, "your login has expired or is invalid: log in again (POST /api/auth/login)")
 			}
+			if u.Role == store.RoleAdmin && !a.adminOK(c) {
+				return adminBlocked(c)
+			}
 			c.Locals("principal", Principal{UserID: u.ID, Username: u.Username, Role: u.Role, InstitutionID: u.InstitutionID, Via: "session"})
 			c.Locals("token", raw)
 			return c.Next()
 		}
 		if a.AdminKey != "" && subtle.ConstantTimeCompare([]byte(raw), []byte(a.AdminKey)) == 1 {
+			if !a.adminOK(c) {
+				return adminBlocked(c)
+			}
 			c.Locals("principal", Principal{Role: store.RoleAdmin, Via: "admin-key"})
 			return c.Next()
 		}
@@ -121,6 +128,17 @@ func (a *API) guard(c *fiber.Ctx) error {
 	if !auth.Allows(p.Role, need) {
 		return c.Status(403).JSON(fiber.Map{"error": "your role (" + p.Role + ") cannot do this: it needs " + need})
 	}
+	// A frozen institution accepts no changes (people, keys and the freeze switch itself excepted).
+	if m := c.Method(); m != fiber.MethodGet && m != fiber.MethodHead {
+		rp := c.Route().Path
+		if !strings.HasSuffix(rp, "/institutions/:id") && !strings.Contains(rp, "/users") && !strings.Contains(rp, "/rotate-key") {
+			if id, err := pathID(c, "id"); err == nil {
+				if in, err := a.Store.GetInstitution(c.UserContext(), id); err == nil && in.Locked {
+					return fail(c, service.FrozenError{})
+				}
+			}
+		}
+	}
 	return c.Next()
 }
 
@@ -142,7 +160,7 @@ func (a *API) audit(c *fiber.Ctx, instID int64, action, detail string) {
 // ---- login / logout / me / password ----
 
 func (a *API) login(c *fiber.Ctx) error {
-	var b struct{ Username, Password string }
+	var b struct{ Username, Password, Code string }
 	if err := body(c, &b); err != nil {
 		return fail(c, err)
 	}
@@ -167,6 +185,16 @@ func (a *API) login(c *fiber.Ctx) error {
 		a.Throttle.IP.Fail(ipKey)
 		_ = a.Store.Audit(ctx, u.InstitutionID, u.ID, name, "auth.login_failed", "ip "+c.IP())
 		return unauthorized(c, "wrong username or password")
+	}
+	if u.Role == store.RoleAdmin && !a.adminOK(c) {
+		_ = a.Store.Audit(ctx, u.InstitutionID, u.ID, u.Username, "auth.admin_blocked", "ip "+c.IP())
+		return adminBlocked(c)
+	}
+	if required, ok := auth.SecondFactor(ctx, a.Store, u.ID, b.Code); required && !ok {
+		a.Throttle.User.Fail(userKey)
+		a.Throttle.IP.Fail(ipKey)
+		_ = a.Store.Audit(ctx, u.InstitutionID, u.ID, u.Username, "auth.2fa_failed", "ip "+c.IP())
+		return unauthorized(c, "wrong or missing authentication code: send the 6-digit code from your authenticator app as \"code\"")
 	}
 	a.Throttle.User.Reset(userKey)
 	token, tokenHash := auth.NewToken()
@@ -243,9 +271,13 @@ type userBody struct {
 	Role          string `json:"role"`
 	DisplayName   string `json:"display_name"`
 	InstitutionID int64  `json:"institution_id"`
+	Email         string `json:"email"` // for password reset links
 }
 
 func (a *API) makeUser(c *fiber.Ctx, instID int64, b userBody) error {
+	if b.Email != "" && !validEmail(b.Email) {
+		return fail(c, badRequest("email is not a valid address"))
+	}
 	hash, err := auth.HashPassword(b.Password)
 	if err != nil {
 		return fail(c, err)
@@ -253,6 +285,11 @@ func (a *API) makeUser(c *fiber.Ctx, instID int64, b userBody) error {
 	u, err := a.Store.CreateUser(c.UserContext(), store.User{Username: b.Username, DisplayName: b.DisplayName, Role: b.Role, InstitutionID: instID}, hash)
 	if err != nil {
 		return fail(c, err)
+	}
+	if b.Email != "" {
+		if err := a.Store.SetEmail(c.UserContext(), u.ID, b.Email); err != nil {
+			return fail(c, err)
+		}
 	}
 	a.audit(c, instID, "user.create", u.Username+" ("+u.Role+")")
 	return c.Status(201).JSON(u)
@@ -320,6 +357,8 @@ func (a *API) changeUser(c *fiber.Ctx, instID int64) error {
 		Role        *string `json:"role"`
 		Active      *bool   `json:"active"`
 		NewPassword *string `json:"new_password"`
+		Email       *string `json:"email"`
+		Disable2FA  bool    `json:"disable_2fa"` // recovery: someone lost their authenticator
 	}
 	if err := body(c, &b); err != nil {
 		return fail(c, err)
@@ -339,8 +378,23 @@ func (a *API) changeUser(c *fiber.Ctx, instID int64) error {
 		}
 		ch.PasswordHash = &h
 	}
+	if b.Email != nil && *b.Email != "" && !validEmail(*b.Email) {
+		return fail(c, badRequest("email is not a valid address"))
+	}
 	if err := a.Store.UpdateUser(c.UserContext(), instID, uid, ch); err != nil {
 		return fail(c, err)
+	}
+	// (the user is known to be in scope now: UpdateUser refuses other institutions' people)
+	if b.Email != nil {
+		if err := a.Store.SetEmail(c.UserContext(), uid, *b.Email); err != nil {
+			return fail(c, err)
+		}
+	}
+	if b.Disable2FA {
+		if err := a.Store.SetTOTP(c.UserContext(), uid, "", false); err != nil {
+			return fail(c, err)
+		}
+		a.audit(c, instID, "user.2fa_disabled", "user "+strconv.FormatInt(uid, 10))
 	}
 	a.audit(c, instID, "user.update", "user "+strconv.FormatInt(uid, 10))
 	return c.SendStatus(204)
@@ -389,4 +443,10 @@ func (a *API) listAudit(c *fiber.Ctx) error {
 		return fail(c, err)
 	}
 	return c.JSON(out)
+}
+
+func validEmail(e string) bool {
+	e = strings.TrimSpace(e)
+	at := strings.LastIndex(e, "@")
+	return len(e) <= 254 && at > 0 && at < len(e)-3 && strings.Contains(e[at:], ".") && !strings.ContainsAny(e, " \r\n\t,;<>")
 }

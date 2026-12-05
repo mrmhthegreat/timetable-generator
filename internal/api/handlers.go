@@ -114,6 +114,7 @@ func (a *API) updateInstitution(c *fiber.Ctx) error {
 		Rules         *scheduler.Rules   `json:"rules"`
 		Meta          *map[string]string `json:"meta"`
 		PublicPages   *bool              `json:"public_pages"`
+		Locked        *bool              `json:"locked"`
 	}
 	if err := body(c, &b); err != nil {
 		return fail(c, err)
@@ -122,6 +123,20 @@ func (a *API) updateInstitution(c *fiber.Ctx) error {
 	in, err := a.Store.GetInstitution(ctx, id)
 	if err != nil {
 		return fail(c, err)
+	}
+	if in.Locked && (b.Locked == nil || *b.Locked) {
+		return fail(c, service.FrozenError{}) // unfreeze first: {"locked": false}
+	}
+	if b.Locked != nil && *b.Locked != in.Locked {
+		if err := a.Store.SetInstitutionLocked(ctx, id, *b.Locked); err != nil {
+			return fail(c, err)
+		}
+		in.Locked = *b.Locked
+		action := "institution.freeze"
+		if !in.Locked {
+			action = "institution.unfreeze"
+		}
+		a.audit(c, id, action, "")
 	}
 	if b.Name != nil {
 		in.Name = *b.Name

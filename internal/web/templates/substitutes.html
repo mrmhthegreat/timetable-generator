@@ -1,0 +1,15 @@
+{{template "head" .}}
+<p class="crumbs noprint"><a href="/">{{t "Institutions"}}</a> / <a href="/i/{{.Inst.ID}}">{{.Inst.Name}}</a> / <a href="/i/{{.Inst.ID}}/runs/{{.Run.ID}}/edit">{{t "Run"}} {{.Run.ID}}</a> / Substitutes</p>
+<div class="page-head"><div><h1 class="page-title">{{t "Substitute teachers"}}</h1>
+<p class="subhead">{{t "Pick the absent teacher and the day. Each of their sessions is listed with the teachers who are free then. People who already teach the same subject come first, then those with the lightest day."}}</p></div></div>
+<div class="card"><form class="inline" method="get" action="/i/{{.Inst.ID}}/runs/{{.Run.ID}}/substitutes">
+ <label>{{t "Absent teacher"}}<select name="teacher">{{range .Teach}}<option value="{{.ID}}"{{if eq .ID $.TypeID}} selected{{end}}>{{.Name}}</option>{{end}}</select></label>
+ <label>{{t "Day"}}<select name="day">{{range $i, $d := .Days}}<option value="{{$i}}"{{if eq $i $.DayIdx}} selected{{end}}>{{$d}}</option>{{end}}</select></label>
+ <button>{{t "Find substitutes"}}</button></form></div>
+{{if .Searched}}{{if .Subs}}{{range .Subs}}<div class="section"><header><h2>{{.PeriodLabel}}{{if gt .Duration 1}} (+{{.Duration}} periods){{end}}: {{.Lesson}}</h2></header>
+ {{if .Candidates}}<div class="table-wrap"><table class="data-table"><thead><tr><th>{{t "Teacher"}}</th><th>{{t "Subject"}}</th><th class="num">{{t "Already teaching that day"}}</th></tr></thead><tbody>
+ {{range .Candidates}}<tr><td><b>{{.Name}}</b></td><td>{{if .SameSubject}}<span class="pill pill-ok">{{t "Teaches this subject"}}</span>{{else}}<span class="muted">{{t "Other subject"}}</span>{{end}}</td><td class="num">{{.LessonsThatDay}} period(s)</td></tr>{{end}}
+ </tbody></table></div>
+ {{else}}<p class="empty">{{t "Nobody is free at this time."}}</p>{{end}}</div>{{end}}
+{{else}}<div class="card"><div class="empty">{{t "This teacher has no sessions on that day in this timetable."}}</div></div>{{end}}{{end}}
+{{template "foot" .}}

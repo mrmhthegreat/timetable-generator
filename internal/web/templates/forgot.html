@@ -1,0 +1,15 @@
+{{template "head" .}}
+<div class="login-shell" style="grid-template-columns:1fr"><div class="login-panel"><div class="login-card">
+  <div class="login-brand"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="4" fill="none" stroke="#101c2e" stroke-width="1.6"/><path d="M2.5 8.8h19M8.8 2.5v19" stroke="#101c2e" stroke-width="1.6"/><rect x="10.6" y="10.6" width="5.4" height="5.4" rx="1" fill="#e0a43a"/></svg>{{t "Timetable Generator"}}</div>
+  <h1 class="login-title">{{t "Forgot your password?"}}</h1>
+  {{if .Notice}}<div class="ok" role="status">{{t .Notice}}</div>{{end}}
+  {{if .Error}}<div class="err" role="alert">{{t .Error}}</div>{{end}}
+  {{if .CanReset}}<p class="login-sub">{{t "Enter your username or the email address on your account. We will send you a link to choose a new password."}}</p>
+  <form method="post" action="/forgot" class="login">
+    <div class="field"><label for="identifier">{{t "Username or email"}}</label><input id="identifier" name="identifier" autocomplete="username" autofocus autocapitalize="none" spellcheck="false"></div>
+    <button class="btn btn-primary" type="submit">{{t "Send the link"}}</button>
+  </form>
+  {{else}}<p class="login-sub">{{t "Password reset by email is not set up on this server. Ask an administrator to reset your password."}}</p>{{end}}
+  <p class="login-foot"><a href="/login">{{t "Back to sign in"}}</a></p>
+</div></div></div>
+{{template "foot" .}}

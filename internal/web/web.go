@@ -19,9 +19,8 @@ import (
 	"embed"
 	"encoding/json"
 	"errors"
-	"html/template"
+	"net/url"
 	"strconv"
-	"strings"
 	"time"
 
 	"github.com/gofiber/fiber/v2"
@@ -29,6 +28,7 @@ import (
 	"github.com/mrmhthegreat/timetable-generator/internal/ai"
 	"github.com/mrmhthegreat/timetable-generator/internal/auth"
 	"github.com/mrmhthegreat/timetable-generator/internal/grid"
+	"github.com/mrmhthegreat/timetable-generator/internal/mail"
 	"github.com/mrmhthegreat/timetable-generator/internal/service"
 	"github.com/mrmhthegreat/timetable-generator/internal/store"
 )
@@ -39,15 +39,24 @@ var tplFS embed.FS
 // Version is shown in the admin dashboard; main sets it from the build.
 var Version = "dev"
 
-var tpl = template.Must(template.New("").Funcs(template.FuncMap{"join": strings.Join}).ParseFS(tplFS, "templates/*.html"))
-
 type Web struct {
 	Store      *store.Store
 	Gen        *service.Generator
 	Throttle   *auth.Throttle
 	SessionTTL time.Duration
 	AI         *ai.Ollama // nil = AI not configured; /admin shows it as "Off"
+
+	// AdminOK says whether this request may use administrator powers (IP/country/city lock). nil = always.
+	AdminOK func(*fiber.Ctx) bool
+	// RequireLogin makes every page need a sign-in, whatever each institution's public_pages says.
+	RequireLogin bool
+
+	// Mailer and PublicURL turn on password reset by email (both must be set).
+	Mailer    *mail.Mailer
+	PublicURL string
 }
+
+func (w *Web) adminOK(c *fiber.Ctx) bool { return w.AdminOK == nil || w.AdminOK(c) }
 
 func csrfToken(sessionToken string) string { return auth.CSRFToken(sessionToken) }
 
@@ -63,6 +72,11 @@ func (w *Web) Register(r fiber.Router) {
 	r.Get("/login", w.loginForm)
 	r.Post("/login", w.login)
 	r.Post("/logout", w.logout)
+	r.Get("/lang/:code", w.setLang)
+	r.Get("/forgot", w.forgotForm)
+	r.Post("/forgot", w.forgot)
+	r.Get("/reset", w.resetForm)
+	r.Post("/reset", w.reset)
 
 	// /admin: installation-wide dashboard for administrators.
 	r.Get("/admin", w.adminPage)
@@ -75,6 +89,8 @@ func (w *Web) Register(r fiber.Router) {
 	r.Get("/i/:id/runs/:runId/lessons/:lid/place", w.placePage)
 	r.Post("/i/:id/runs/:runId/lessons/:lid/place", w.doPlace)
 	r.Post("/i/:id/runs/:runId/copy", w.doCopy)
+	r.Post("/i/:id/runs/:runId/undo", w.doUndo)
+	r.Get("/i/:id/runs/:runId/substitutes", w.substitutesPage)
 }
 
 // ---- page models ----
@@ -130,6 +146,12 @@ type Page struct {
 	CanEdit   bool
 	Type      string
 	TypeID    int64
+	CanReset  bool
+	Undo      int // how many hand edits can still be undone
+	Days      []string
+	DayIdx    int
+	Subs      []service.SubSession
+	Searched  bool
 
 	// Plain skips the top bar (used by the login page, which is its own layout).
 	Plain bool `json:"-"`
@@ -141,7 +163,7 @@ type Link struct{ Label, URL string }
 
 func (w *Web) render(c *fiber.Ctx, name string, data any) error {
 	var buf bytes.Buffer
-	if err := tpl.ExecuteTemplate(&buf, name, data); err != nil {
+	if err := tpls[langFor(c)].ExecuteTemplate(&buf, name, data); err != nil {
 		return c.Status(500).SendString("template error")
 	}
 	c.Type("html", "utf-8")
@@ -149,6 +171,10 @@ func (w *Web) render(c *fiber.Ctx, name string, data any) error {
 }
 
 func (w *Web) fail(c *fiber.Ctx, err error) error {
+	var frozen service.FrozenError
+	if errors.As(err, &frozen) {
+		return c.Status(423).SendString(frozen.Error())
+	}
 	if errors.Is(err, store.ErrNotFound) {
 		return c.Status(404).SendString("Not found — or no finished timetable has been generated yet.")
 	}
@@ -227,9 +253,12 @@ func (w *Web) index(c *fiber.Ctx) error {
 		return w.fail(c, err)
 	}
 	u, tok := w.session(c)
+	if u == nil && w.RequireLogin {
+		return c.Redirect("/login?next=" + url.QueryEscape(c.OriginalURL()))
+	}
 	pg := Page{}
 	for _, in := range all { // private institutions are listed only to people who can open them
-		if in.PublicPages || canAccess(u, in) {
+		if (in.PublicPages && !w.RequireLogin) || canAccess(u, in) {
 			pg.Insts = append(pg.Insts, in)
 		}
 	}

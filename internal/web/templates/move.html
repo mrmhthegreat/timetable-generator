@@ -1,30 +1,30 @@
 {{template "head" .}}
-<p class="crumbs noprint"><a href="{{if .Next}}{{.Next}}{{else}}/i/{{.Inst.ID}}/runs/{{.Run.ID}}/edit{{end}}">← Back to the timetable</a></p>
-{{if .Entry}}<h1 class="page-title">Move {{.Entry.SubjectCode}} — {{.Entry.SubjectName}}</h1>
+<p class="crumbs noprint"><a href="{{if .Next}}{{.Next}}{{else}}/i/{{.Inst.ID}}/runs/{{.Run.ID}}/edit{{end}}">{{t "← Back to the timetable"}}</a></p>
+{{if .Entry}}<h1 class="page-title">{{t "Move"}} {{.Entry.SubjectCode}} — {{.Entry.SubjectName}}</h1>
 <p>{{.Entry.TeacherName}} · {{join .Entry.GroupNames ", "}} · now in room {{.Entry.RoomName}}</p>
-{{else if .Lesson}}<h1 class="page-title">Place {{.Lesson.Label}}</h1><p>{{.Lesson.Missing}} session(s) of {{.Lesson.Duration}} period(s) still to place.</p>
-{{else}}<h1 class="page-title">Edit</h1>{{end}}
+{{else if .Lesson}}<h1 class="page-title">{{t "Place"}} {{.Lesson.Label}}</h1><p>{{.Lesson.Missing}} session(s) of {{.Lesson.Duration}} period(s) still to place.</p>
+{{else}}<h1 class="page-title">{{t "Edit"}}</h1>{{end}}
 
-{{if .Locked}}<div class="warn">This run is <b>approved</b>, so it is locked. Make an editable copy to change it; the approved one stays as it is.
- <form method="post" action="/i/{{.Inst.ID}}/runs/{{.Run.ID}}/copy"><input type="hidden" name="csrf" value="{{.CSRF}}"><button>Make an editable copy</button></form></div>{{end}}
+{{if .Locked}}<div class="warn">{{t "This run is approved, so it is locked. Make an editable copy to change it; the approved one stays as it is."}}
+ <form method="post" action="/i/{{.Inst.ID}}/runs/{{.Run.ID}}/copy"><input type="hidden" name="csrf" value="{{.CSRF}}"><button>{{t "Make an editable copy"}}</button></form></div>{{end}}
 
 {{range .Errors}}<div class="err">{{.}}</div>{{end}}
-{{if and .CanForce .Pending}}<div class="warn">This breaks an institution rule only (nothing is physically impossible). If you really mean it:
+{{if and .CanForce .Pending}}<div class="warn">{{t "This breaks an institution rule only (nothing is physically impossible). If you really mean it:"}}
  <form method="post" action="{{if .Entry}}/i/{{.Inst.ID}}/runs/{{.Run.ID}}/entries/{{.Entry.ID}}/move{{else if .Lesson}}/i/{{.Inst.ID}}/runs/{{.Run.ID}}/lessons/{{.Lesson.LessonID}}/place{{end}}">
  <input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="next" value="{{.Next}}"><input type="hidden" name="force" value="1">
  {{if .Pending.Day}}<input type="hidden" name="day" value="{{.Pending.Day}}">{{end}}{{if .Pending.Start}}<input type="hidden" name="start" value="{{.Pending.Start}}">{{end}}
- <button>Apply anyway</button></form></div>{{end}}
+ <button>{{t "Apply anyway"}}</button></form></div>{{end}}
 
 {{if and (not .Locked) (or .Entry .Lesson)}}
- <h2>{{if .Entry}}Where it can go{{else}}Where it can be placed{{end}}</h2>
- <p><small>Every option below is free of clashes. Amber options bend an institution rule (you will be asked to confirm).</small></p>
+ <h2>{{if .Entry}}{{t "Where it can go"}}{{else}}{{t "Where it can be placed"}}{{end}}</h2>
+ <p><small>{{t "Every option below is free of clashes. Amber options bend an institution rule (you will be asked to confirm)."}}</small></p>
  {{range .Options}}<div class="card"><b>{{.Name}}</b><div class="opt">
   {{range .Options}}<form method="post" action="{{if $.Entry}}/i/{{$.Inst.ID}}/runs/{{$.Run.ID}}/entries/{{$.Entry.ID}}/move{{else}}/i/{{$.Inst.ID}}/runs/{{$.Run.ID}}/lessons/{{$.Lesson.LessonID}}/place{{end}}">
    <input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="next" value="{{$.Next}}">
    <input type="hidden" name="day" value="{{.Day}}"><input type="hidden" name="start" value="{{.Start}}"><input type="hidden" name="room" value="{{.RoomID}}">
    <button class="{{if .RuleBreaks}}rule{{end}}" title="{{range .RuleBreaks}}{{.}} {{end}}">{{.Label}} · {{.Time}} · {{.RoomName}}{{if .RuleBreaks}} ⚠{{end}}</button></form>{{end}}
- </div></div>{{else}}<div class="warn">There is nowhere this can go without a clash.</div>{{end}}
- {{if .Entry}}<h2>Or take it out</h2>
- <form method="post" action="/i/{{.Inst.ID}}/runs/{{.Run.ID}}/entries/{{.Entry.ID}}/remove"><input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="next" value="{{.Next}}"><button>Remove this session</button></form>{{end}}
+ </div></div>{{else}}<div class="warn">{{t "There is nowhere this can go without a clash."}}</div>{{end}}
+ {{if .Entry}}<h2>{{t "Or take it out"}}</h2>
+ <form method="post" action="/i/{{.Inst.ID}}/runs/{{.Run.ID}}/entries/{{.Entry.ID}}/remove"><input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="next" value="{{.Next}}"><button>{{t "Remove this session"}}</button></form>{{end}}
 {{end}}
 {{template "foot" .}}

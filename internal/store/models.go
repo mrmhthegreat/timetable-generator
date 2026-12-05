@@ -15,6 +15,7 @@ type Institution struct {
 	Rules         scheduler.Rules   `json:"rules"`
 	Meta          map[string]string `json:"meta"`         // free header lines for printed pages: "Prepared by", "HOD", ...
 	PublicPages   bool              `json:"public_pages"` // false = the HTML pages need a login
+	Locked        bool              `json:"locked"`       // frozen: nothing can be changed until an owner unfreezes it
 	CreatedAt     string            `json:"created_at"`
 }
 
@@ -42,6 +43,10 @@ type Teacher struct {
 	Name       string `json:"name"`
 	MaxPerDay  int    `json:"max_per_day"`
 	MaxPerWeek int    `json:"max_per_week"`
+	// PersonKey links the records of one real person across institutions
+	// (an email address or staff number). Records with the same key are never
+	// booked at the same clock time in different institutions' approved timetables.
+	PersonKey string `json:"person_key"`
 }
 
 type Group struct {

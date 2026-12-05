@@ -355,3 +355,30 @@ proportionally for very large problems.
 
 If you skip a major version, upgrade through each major in sequence
 rather than jumping multiple majors at once.
+
+---
+
+## Email (password reset) and HTTPS
+
+Password reset links are sent through any SMTP server:
+
+```bash
+SMTP_HOST=smtp.example.edu
+SMTP_PORT=587                      # 465 = TLS from the start; anything else upgrades with STARTTLS
+SMTP_USER=timetable@example.edu
+SMTP_PASS=...
+SMTP_FROM="Timetable <timetable@example.edu>"
+PUBLIC_URL=https://timetable.example.edu
+```
+
+`PUBLIC_URL` is required: links in the email are built from it, never from the request, so nobody can send a poisoned link. If a password is configured the program refuses to send it over an unencrypted connection.
+
+HTTPS: `TLS_CERT` and `TLS_KEY` serve it directly, or put Caddy in front (it gets free certificates automatically) and set `FORCE_HTTPS=true`. A minimal `Caddyfile`:
+
+```
+timetable.example.edu {
+    reverse_proxy 127.0.0.1:8080
+}
+```
+
+See [Locking it down](docs/locking-down.md) for IP, country and city rules, two-factor sign-in and freezing.

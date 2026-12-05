@@ -24,6 +24,11 @@ Free and open source. One program, a web interface, a JSON API.
 - **Edit by drag and drop.** Move a session to a free period or pick any clash-free alternative. A clash is never allowed; a bent rule needs confirmation and is recorded.
 - **PDF and Excel export**, one page or sheet per class, teacher or room.
 - **Import from CSV or Excel (`.xlsx`)** with flexible column names, credit-hour conversion and a dry-run mode.
+- **Locks.** Restrict the site, or just administrators, by IP range, country or city; require a sign-in on every page. See [Locking it down](./docs/locking-down.md).
+- **Teachers in two institutions** are never double booked: give both records the same `person_key`; approving a clashing timetable is refused.
+- **Urdu and Arabic**: the interface (right to left) and PDF export with correct letter joining.
+- **Undo** for hand edits, **substitute teacher** suggestions, and **freezing** an institution for the term.
+- **Two-factor sign-in** (authenticator app) and **password reset by email**.
 - **Roles, audit trail and lockout** built in. Optional local AI helper through Ollama that advises and never decides.
 
 ## Quick start
@@ -61,7 +66,9 @@ Sign in at `/login`, then open `/admin`. Step-by-step: [Getting started](./docs/
 | [Getting started](./docs/getting-started.md) | install, first administrator, first timetable |
 | [Concepts](./docs/concepts.md) | institutions, rules, profiles, generating, hand-editing, exports, AI |
 | [Importing data](./docs/importing.md) | CSV and Excel import, column mapping, credit hours |
-| [Users and roles](./docs/users-and-roles.md) | roles, API keys, password reset, security measures |
+| [Locking it down](./docs/locking-down.md) | IP, country and city rules, administrator allow-list, sign-in everywhere, proxies and Cloudflare |
+| [Users and roles](./docs/users-and-roles.md) | roles, API keys, two-factor sign-in, password reset, security measures |
+| [Languages](./docs/languages.md) | Urdu and Arabic interface, right-to-left PDFs, fonts |
 | [API reference](./docs/api.md) | endpoints and pages |
 | [Deployment](./DEPLOY.md) | SQLite vs PostgreSQL, environment, systemd, HTTPS, Docker hardening, backups |
 | [Architecture](./ARCHITECTURE.md) | layers, naming rules, where each kind of change belongs |
@@ -79,6 +86,14 @@ The same pages are published at <https://mrmhthegreat.github.io/timetable-genera
 | `ADMIN_KEY` | none | key for scripts using the JSON API. Empty with no users means the API is **open** |
 | `ADMIN_USER`, `ADMIN_PASSWORD` | none | create the first administrator at start-up if it does not exist |
 | `SESSION_HOURS` | `12` | how long a login lasts |
+| `REQUIRE_LOGIN` | off | `true`: every page needs a sign-in |
+| `ADMIN_ALLOW_IPS` | none | administrator powers only from these addresses or ranges |
+| `ALLOW_COUNTRIES`, `ALLOW_CITIES`, `GEOIP_DB` | none | country and city rules (GeoLite2 database file) |
+| `PROXY_HEADER`, `TRUSTED_PROXIES` | none | real client address behind a reverse proxy or CDN |
+| `RATE_LIMIT` | `300` | requests per minute per address (`0` = off) |
+| `TLS_CERT`, `TLS_KEY`, `FORCE_HTTPS` | none | HTTPS directly, or redirect to it behind a proxy |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, `PUBLIC_URL` | none | password reset by email |
+| `PDF_FONT_REGULAR`, `PDF_FONT_BOLD` | bundled | a font with every Urdu/Arabic letter for PDFs |
 | `AI_PROVIDER`, `OLLAMA_URL`, `OLLAMA_MODEL` | off | optional [AI helper](./docs/concepts.md#ai-helper-optional) |
 
 Put it behind HTTPS if it leaves your own network. See [DEPLOY.md](./DEPLOY.md).
@@ -90,7 +105,9 @@ cmd/timetable        the program: server, create-user, version
 internal/scheduler   the engine: rules, solver, checker, pre-check (no database, no HTTP)
 internal/store       database/sql layer: SQLite + PostgreSQL, embedded schema
 internal/service     presets, generator, hand-editing, importers, export assembly
-internal/auth        passwords, tokens, roles, login throttle
+internal/netlock     IP / country / city rules and the GeoIP reader (no dependencies)
+internal/auth        passwords, tokens, roles, login throttle, two-factor codes
+internal/mail        SMTP sender for reset links
 internal/grid        the weekly-table model shared by pages, PDF and Excel
 internal/export      PDF and Excel writers
 internal/ai          Ollama client
@@ -113,7 +130,7 @@ The version comes from your commit messages: `feat: ...` raises the minor number
 
 ## Limitations
 
-Not done yet: one timetable shared across institutions (a teacher in two departments is two records), right-to-left text in PDFs (Urdu, Arabic), and password reset by email (an owner or administrator resets it through the API). Details and workarounds: [docs/limitations.md](./docs/limitations.md).
+Two-factor setup is command-line only and has no recovery codes; PDF vowel marks are omitted; city and country locks depend on approximate IP location. Everything that is partial is listed in [docs/limitations.md](./docs/limitations.md). Details and workarounds: [docs/limitations.md](./docs/limitations.md).
 
 ## Licence
 

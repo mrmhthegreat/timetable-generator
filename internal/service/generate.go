@@ -240,8 +240,13 @@ func (g *Generator) LoadProblem(ctx context.Context, instID int64) (scheduler.Pr
 	if err != nil {
 		return p, err
 	}
+	shared, err := g.busyElsewhere(ctx, instID, inst, periods, teachers)
+	if err != nil {
+		return p, err
+	}
 	for _, t := range teachers {
-		p.Teachers = append(p.Teachers, scheduler.Teacher{ID: t.ID, Name: t.Name, MaxPerDay: t.MaxPerDay, MaxPerWeek: t.MaxPerWeek, Unavailable: slots["teacher"][t.ID]})
+		un := append(append([]scheduler.Slot{}, slots["teacher"][t.ID]...), shared[t.ID]...)
+		p.Teachers = append(p.Teachers, scheduler.Teacher{ID: t.ID, Name: t.Name, MaxPerDay: t.MaxPerDay, MaxPerWeek: t.MaxPerWeek, Unavailable: un})
 	}
 	groups, err := st.ListGroups(ctx, instID)
 	if err != nil {
