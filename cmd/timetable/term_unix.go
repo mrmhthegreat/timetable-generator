@@ -30,7 +30,7 @@ func readHidden() (line string, ok bool) {
 	if err := ioctl(fd, ioctlSetTermios, &quiet); err != nil {
 		return "", false
 	}
-	defer ioctl(fd, ioctlSetTermios, &old)
+	defer func() { _ = ioctl(fd, ioctlSetTermios, &old) }()
 	s, _ := bufio.NewReader(os.Stdin).ReadString('\n')
 	os.Stderr.WriteString("\n")
 	return strings.TrimRight(s, "\r\n"), true

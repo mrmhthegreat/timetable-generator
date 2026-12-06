@@ -184,7 +184,7 @@ func (s *Store) CreateSession(ctx context.Context, userID int64, tokenHash strin
 	_, err := s.c().exec(ctx, `INSERT INTO sessions (token_hash, user_id, created_at, expires_at) VALUES (?,?,?,?)`,
 		tokenHash, userID, now(), exp.Format(time.RFC3339))
 	// housekeeping: forget sessions that ran out
-	s.c().exec(ctx, `DELETE FROM sessions WHERE expires_at < ?`, now())
+	_, _ = s.c().exec(ctx, `DELETE FROM sessions WHERE expires_at < ?`, now())
 	return exp, err
 }
 

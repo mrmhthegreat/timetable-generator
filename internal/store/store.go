@@ -195,7 +195,7 @@ func (s *Store) tx(ctx context.Context, fn func(c conn) error) error {
 	if err != nil {
 		return err
 	}
-	defer t.Rollback()
+	defer func() { _ = t.Rollback() }()
 	if err := fn(conn{t, s.Dialect == "postgres"}); err != nil {
 		return err
 	}

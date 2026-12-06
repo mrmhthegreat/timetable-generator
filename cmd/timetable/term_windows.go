@@ -29,7 +29,7 @@ func readHidden() (line string, ok bool) {
 	if r, _, _ := setConsoleMode.Call(h, uintptr(mode&^enableEchoInput)); r == 0 {
 		return "", false
 	}
-	defer setConsoleMode.Call(h, uintptr(mode))
+	defer func() { _, _, _ = setConsoleMode.Call(h, uintptr(mode)) }()
 	s, _ := bufio.NewReader(os.Stdin).ReadString('\n')
 	os.Stderr.WriteString("\r\n")
 	return strings.TrimRight(s, "\r\n"), true
