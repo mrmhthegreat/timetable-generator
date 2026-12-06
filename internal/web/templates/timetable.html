@@ -7,12 +7,12 @@
 {{if and .CanEdit (eq .Mode "view") .Run.ID}}<p class="noprint"><a href="/i/{{.Inst.ID}}/runs/{{.Run.ID}}/edit?type={{.Type}}&id={{.TypeID}}">{{t "✎ Edit this timetable by hand"}}</a></p>{{end}}
 {{if .Locked}}<div class="warn noprint">{{t "This run is approved, so it is locked."}} <form method="post" action="/i/{{.Inst.ID}}/runs/{{.Run.ID}}/copy" style="display:inline"><input type="hidden" name="csrf" value="{{.CSRF}}"><button>{{t "Make an editable copy"}}</button></form></div>{{end}}
 {{if eq .Mode "edit"}}<div id="dnd" hidden data-base="/i/{{.Inst.ID}}/runs/{{.Run.ID}}/entries/" data-csrf="{{.CSRF}}" data-next="{{.Next}}"></div>
- <p class="noprint muted">{{t "Drag a session onto an empty period, or click “✎ move” to see every clash-free place. Anything that would clash is refused with the reason."}}</p>
+ {{if not .Locked}}<p class="noprint muted">{{t "Drag a session onto an empty period, or click “✎ move” to see every clash-free place. Anything that would clash is refused with the reason."}}</p>{{end}}
  <div class="legend noprint"><span><i style="background:var(--busy)"></i>{{t "Lesson"}}</span><span><i style="background:var(--lab)"></i>{{t "Lab / double"}}</span><span><i style="background:var(--free)"></i>{{t "Free"}}</span></div>
  <div class="noprint" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 10px">
   <a href="/i/{{.Inst.ID}}/runs/{{.Run.ID}}/edit?type=all">{{t "All classes"}}</a>
   <a href="/i/{{.Inst.ID}}/runs/{{.Run.ID}}/substitutes">{{t "Find a substitute teacher"}}</a>
-  {{if .Undo}}<form method="post" action="/i/{{.Inst.ID}}/runs/{{.Run.ID}}/undo" style="margin:0"><input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="next" value="{{.Next}}"><button class="btn btn-ghost btn-sm" type="submit">{{t "Undo last change"}} {{.Undo}}</button></form>{{end}}
+  {{if and .Undo (not .Locked)}}<form method="post" action="/i/{{.Inst.ID}}/runs/{{.Run.ID}}/undo" style="margin:0"><input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="next" value="{{.Next}}"><button class="btn btn-ghost btn-sm" type="submit">{{t "Undo last change"}} {{.Undo}}</button></form>{{end}}
  </div>
  <form class="inline noprint" method="get" action="/i/{{.Inst.ID}}/runs/{{.Run.ID}}/edit"><input type="hidden" name="type" value="group">
   <label>{{t "One class"}}<select name="id">{{range .Groups}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select></label><button>{{t "Show"}}</button></form>

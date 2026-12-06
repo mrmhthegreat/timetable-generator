@@ -454,7 +454,10 @@ func TestUpgradeFromOlderVersion(t *testing.T) {
 		t.Fatal(err)
 	}
 	// turn it back into an "old" database: v1 tables only, no migration bookkeeping, no v2 column
+	// (and none of what later versions added: shared-teacher key, frozen flag, reset links, undo history)
 	for _, q := range []string{`DROP TABLE schema_migrations`, `DROP TABLE users`, `DROP TABLE sessions`, `DROP TABLE audit_log`,
+		`DROP TABLE password_resets`, `DROP TABLE run_snapshots`, `DROP INDEX idx_teachers_person`,
+		`ALTER TABLE teachers DROP COLUMN person_key`, `ALTER TABLE institutions DROP COLUMN locked`,
 		`ALTER TABLE institutions DROP COLUMN public_pages`} {
 		if _, err := s.DB.Exec(q); err != nil {
 			t.Fatalf("%s: %v", q, err)
@@ -479,7 +482,7 @@ func TestUpgradeFromOlderVersion(t *testing.T) {
 	}
 	var n int
 	s.DB.QueryRow(`SELECT COUNT(*) FROM schema_migrations`).Scan(&n)
-	if n != 2 {
-		t.Fatalf("both migrations should be recorded, got %d", n)
+	if n != len(migrations) {
+		t.Fatalf("every migration should be recorded (%d), got %d", len(migrations), n)
 	}
 }
