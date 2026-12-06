@@ -212,20 +212,20 @@ func (d *decoder) decodeDepth(off, depth int) (any, int, error) {
 		off++
 	}
 	size := int(ctrl & 0x1f)
-	switch {
-	case size == 29:
+	switch size {
+	case 29:
 		if off+1 > len(d.b) {
 			return nil, 0, errShort
 		}
 		size = 29 + int(d.b[off])
 		off++
-	case size == 30:
+	case 30:
 		if off+2 > len(d.b) {
 			return nil, 0, errShort
 		}
 		size = 285 + (int(d.b[off])<<8 | int(d.b[off+1]))
 		off += 2
-	case size == 31:
+	case 31:
 		if off+3 > len(d.b) {
 			return nil, 0, errShort
 		}

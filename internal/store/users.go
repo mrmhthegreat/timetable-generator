@@ -174,7 +174,7 @@ func (s *Store) DeleteUser(ctx context.Context, instID, id int64) error {
 }
 
 func (s *Store) TouchLogin(ctx context.Context, id int64) {
-	s.c().exec(ctx, `UPDATE users SET last_login = ? WHERE id = ?`, now(), id)
+	_, _ = s.c().exec(ctx, `UPDATE users SET last_login = ? WHERE id = ?`, now(), id)
 }
 
 // ---- sessions ----

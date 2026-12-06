@@ -162,11 +162,10 @@ func Humanize(p scheduler.Problem, workingDays []int, msgs []string) []string {
 // ---- editing ----
 
 type item struct {
-	e      store.Entry
-	fresh  bool
-	moved  bool
-	auto   bool // choose the room automatically
-	opName string
+	e     store.Entry
+	fresh bool
+	moved bool
+	auto  bool // choose the room automatically
 }
 
 func toPlacements(items []*item) []scheduler.Placement {
@@ -373,7 +372,7 @@ func (g *Generator) CopyRun(ctx context.Context, runID int64, actorID int64, act
 	}
 	cp, err := g.Store.CopyRun(ctx, runID, json.RawMessage(fmt.Sprintf(`{"copied_from":%d}`, runID)))
 	if err == nil {
-		g.Store.Audit(ctx, run.InstitutionID, actorID, actor, "run.copy", fmt.Sprintf("run %d -> run %d", runID, cp.ID))
+		_ = g.Store.Audit(ctx, run.InstitutionID, actorID, actor, "run.copy", fmt.Sprintf("run %d -> run %d", runID, cp.ID))
 	}
 	return cp, err
 }

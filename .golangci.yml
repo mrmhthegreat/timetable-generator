@@ -1,0 +1,24 @@
+version: "2"
+
+# Lint settings. The standard set of linters runs (errcheck, govet, staticcheck,
+# unused, ...). Closing files and rows, rolling back transactions and similar
+# clean-up calls whose errors nobody can act on are not reported, and test files
+# are held to a lighter standard.
+linters:
+  default: standard
+  exclusions:
+    generated: lax
+    presets:
+      - comments
+      - std-error-handling
+      - common-false-positives
+      - legacy
+    rules:
+      - path: _test\.go
+        linters:
+          - errcheck
+          - staticcheck
+      # the Excel library returns an error from every call; a failed cell write is not recoverable here
+      - path: internal/export/xlsx\.go
+        linters:
+          - errcheck

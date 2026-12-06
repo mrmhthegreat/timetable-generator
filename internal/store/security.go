@@ -63,7 +63,7 @@ func (s *Store) CreateReset(ctx context.Context, userID int64, tokenHash string,
 	if _, err := s.c().exec(ctx, `INSERT INTO password_resets (token_hash, user_id, expires_at, created_at) VALUES (?,?,?,?)`, tokenHash, userID, exp, now()); err != nil {
 		return err
 	}
-	s.c().exec(ctx, `DELETE FROM password_resets WHERE expires_at < ?`, now())
+	_, _ = s.c().exec(ctx, `DELETE FROM password_resets WHERE expires_at < ?`, now())
 	return nil
 }
 
@@ -115,14 +115,14 @@ func (s *Store) SaveSnapshot(ctx context.Context, runID int64, actor string, pla
 		return err
 	}
 	// keep the newest few only
-	s.c().exec(ctx, `DELETE FROM run_snapshots WHERE run_id = ? AND id NOT IN (SELECT id FROM (SELECT id FROM run_snapshots WHERE run_id = ? ORDER BY id DESC LIMIT `+itoa(maxSnapshots)+`) t)`, runID, runID)
+	_, _ = s.c().exec(ctx, `DELETE FROM run_snapshots WHERE run_id = ? AND id NOT IN (SELECT id FROM (SELECT id FROM run_snapshots WHERE run_id = ? ORDER BY id DESC LIMIT `+itoa(maxSnapshots)+`) t)`, runID, runID)
 	return nil
 }
 
 // CountSnapshots tells how many edits can still be undone.
 func (s *Store) CountSnapshots(ctx context.Context, runID int64) int {
 	var n int
-	s.c().row(ctx, `SELECT COUNT(*) FROM run_snapshots WHERE run_id = ?`, runID).Scan(&n)
+	_ = s.c().row(ctx, `SELECT COUNT(*) FROM run_snapshots WHERE run_id = ?`, runID).Scan(&n)
 	return n
 }
 
