@@ -84,7 +84,7 @@ jobs:
 
       - name: Build and publish binaries
         if: steps.version.outputs.tag != ''
-        uses: goreleaser/goreleaser-action@v6
+        uses: goreleaser/goreleaser-action@v7
         with:
           distribution: goreleaser
           version: "~> v2"
