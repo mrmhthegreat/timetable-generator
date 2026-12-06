@@ -227,9 +227,9 @@ func (p *Policy) AdminOK(c *fiber.Ctx) bool {
 	return ok
 }
 
-// Site is middleware that refuses requests that break the site-wide rules.
+// SiteGate is middleware that refuses requests that break the site-wide rules.
 // /health stays reachable so a load balancer or Docker can still check the process.
-func (p *Policy) Site() fiber.Handler {
+func (p *Policy) SiteGate() fiber.Handler {
 	return func(c *fiber.Ctx) error {
 		if p == nil || c.Path() == "/health" {
 			return c.Next()

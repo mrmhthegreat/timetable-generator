@@ -10,8 +10,8 @@ import (
 	"regexp"
 	"strings"
 	"testing"
-	"github.com/mrmhthegreat/timetable-generator/internal/api"
 
+	"github.com/mrmhthegreat/timetable-generator/internal/api"
 	"github.com/mrmhthegreat/timetable-generator/internal/auth"
 	"github.com/mrmhthegreat/timetable-generator/internal/store"
 )

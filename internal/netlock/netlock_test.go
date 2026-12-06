@@ -69,7 +69,7 @@ func TestParsePrefixes(t *testing.T) {
 func status(t *testing.T, p *Policy, path string) int {
 	t.Helper()
 	app := fiber.New()
-	app.Use(p.Site())
+	app.Use(p.SiteGate())
 	app.Get("/*", func(c *fiber.Ctx) error { return c.SendString("ok") })
 	resp, err := app.Test(httptest.NewRequest("GET", path, nil))
 	if err != nil {

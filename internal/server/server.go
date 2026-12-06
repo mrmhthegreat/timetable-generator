@@ -5,7 +5,6 @@ import (
 	"time"
 
 	"github.com/gofiber/fiber/v2"
-	"github.com/gofiber/fiber/v2/middleware/limiter"
 	"github.com/gofiber/fiber/v2/middleware/logger"
 	"github.com/gofiber/fiber/v2/middleware/recover"
 
@@ -85,17 +84,9 @@ func New(cfg Config) (*fiber.App, *service.Generator) {
 		})
 	}
 	app.Use(securityHeaders)
-	app.Use(cfg.Policy.Site()) // IP / country / city lock for the whole site
+	app.Use(cfg.Policy.SiteGate()) // IP / country / city lock for the whole site
 	if cfg.RateLimit > 0 {
-		app.Use(limiter.New(limiter.Config{
-			Max:          cfg.RateLimit,
-			Expiration:   time.Minute,
-			Next:         func(c *fiber.Ctx) bool { return c.Path() == "/health" },
-			KeyGenerator: func(c *fiber.Ctx) string { return c.IP() },
-			LimitReached: func(c *fiber.Ctx) error {
-				return c.Status(fiber.StatusTooManyRequests).SendString("Too many requests. Please slow down and try again in a minute.")
-			},
-		}))
+		app.Use(rateLimit(cfg.RateLimit, time.Minute))
 	}
 	app.Get("/health", func(c *fiber.Ctx) error { return c.JSON(fiber.Map{"ok": true, "database": cfg.Store.Dialect}) })
 	throttle := auth.NewThrottle() // one count of wrong passwords for both the API and the web login
